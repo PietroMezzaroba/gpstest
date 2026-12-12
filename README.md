@@ -1,4 +1,41 @@
-# <img src="/icons/ic_launcher-playstore.png" width="50"/> GPSTest 
+# <img src="docs/volo/logo.png" width="56" align="center"/> GPSTest Volo
+
+Fork personale di [GPSTest](https://github.com/barbeau/gpstest) di Sean Barbeau, pensato per usare il GNSS del telefono **in aereo, dal finestrino**: una pagina *Volo* dedicata e un'interfaccia scura OLED da cruscotto su tutta l'app. Sviluppato e provato su un Pixel 10 (Android 17).
+
+<img src="docs/volo/volo.png" width="200"/> <img src="docs/volo/volo-cielo-rf.png" width="200"/> <img src="docs/volo/volo-traccia-log.png" width="200"/>
+
+## Cosa aggiunge
+
+- **Pagina Volo** in tre schede: *Volo* (velocità, quota GNSS, rotta, vario, precisione, satelliti), *Cielo & RF* (cielo visto dal finestrino, segnale per banda L1/L5, AGC) e *Traccia & Log*.
+- **Fasi del volo** (rullaggio, decollo, salita, crociera, discesa, atterraggio) e **quota cabina** stimata dal barometro.
+- **Rilevatore di spoofing e interferenze** che incrocia salti di posizione/quota, C/N0, AGC e **Galileo OSNMA**.
+- **Registrazione CSV automatica al decollo** (1 Hz, 54 colonne), con i 10 minuti precedenti tenuti in memoria e chiusura 5 minuti dopo l'atterraggio; funziona anche a schermo spento. Pulsante per condividere l'ultimo CSV.
+- **"Sotto di te" offline**: paese, regione, mare e città più vicina senza rete, da dati Natural Earth e GeoNames.
+- **Interfaccia Aviation OLED** su tutte le schermate (Stato, Bussola, Mappa scura, Precisione, Impostazioni), con cifre tabulari e colori in base al valore, e una nuova icona.
+
+<img src="docs/volo/stato.png" width="200"/> <img src="docs/volo/bussola.png" width="200"/> <img src="docs/volo/mappa.png" width="200"/> <img src="docs/volo/menu.png" width="200"/>
+
+## Compilare
+
+Variante `osmdroid`, build debug. Si installa accanto al GPSTest del Play Store (package `com.android.gpstest.osmdroid.pietro`).
+
+```bash
+export JAVA_HOME=/path/to/jdk-17
+./gradlew :GPSTest:assembleOsmdroidDebug "-Dorg.gradle.jvmargs=-Xmx3g -Dfile.encoding=UTF-8 -XX:+UseParallelGC"
+adb install -r GPSTest/build/outputs/apk/osmdroid/debug/GPSTest-osmdroid-debug.apk
+```
+
+Su macOS l'override di `org.gradle.jvmargs` serve perché `gradle.properties` imposta opzioni che lì non funzionano. Per aggiornare usa sempre `adb install -r`: disinstallare cancella i CSV salvati in `Android/data/.../files/volo/`.
+
+## Crediti e licenza
+
+Basato su [GPSTest](https://github.com/barbeau/gpstest) di Sean J. Barbeau e dell'Android Open Source Project, con licenza [Apache 2.0](LICENSE), come questo fork. Progetto non ufficiale, non affiliato con l'autore originale. Dati geografici offline: [Natural Earth](https://www.naturalearthdata.com/) (pubblico dominio) e [GeoNames](https://www.geonames.org/) (CC BY 4.0).
+
+---
+
+*Qui sotto il README originale di GPSTest.*
+
+## <img src="/icons/ic_launcher-playstore.png" width="40"/> GPSTest (originale) 
 [![Build Status](https://github.com/barbeau/gpstest/actions/workflows/android.yml/badge.svg)](https://github.com/barbeau/gpstest/actions/workflows/android.yml) 
 [![GitHub issues](https://img.shields.io/github/issues/barbeau/gpstest?color=red)](https://github.com/barbeau/gpstest/issues)
 [![Twitter Follow](https://img.shields.io/twitter/follow/sjbarbeau.svg?style=social&label=Follow)](https://twitter.com/sjbarbeau)
