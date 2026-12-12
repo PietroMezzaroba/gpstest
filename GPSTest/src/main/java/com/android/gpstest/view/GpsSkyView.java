@@ -753,7 +753,7 @@ public class GpsSkyView extends View {
         String text = prnText(mSvid[i]);
         float tw = mPrnPaint.measureText(text);
         float th = mPrnPaint.descent() - mPrnPaint.ascent();
-        float gap = mSatRadius + 2.5f * mDp;
+        float gap = mSatRadius + (mDual[i] ? 7.0f : 2.5f) * mDp;
         float x = mX[i];
         float y = mY[i];
 

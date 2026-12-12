@@ -384,7 +384,8 @@ class Preferences : PreferenceActivity(), OnSharedPreferenceChangeListener {
                 initialContentPaddingRight + insets.right,
                 initialContentPaddingBottom + insets.bottom
             )
-            windowInsets
+            // Consume insets so PreferenceActivity's internal ListView doesn't re-apply the status bar top inset
+            WindowInsetsCompat.CONSUMED
         }
 
         window.setContentView(contentView)
