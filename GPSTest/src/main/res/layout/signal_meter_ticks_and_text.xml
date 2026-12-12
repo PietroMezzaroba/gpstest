@@ -22,7 +22,7 @@
     android:layout_height="wrap_content"
     android:gravity="center|top">
 
-    <!-- C/N0 meter ticks-->
+    <!-- Tacche della scala C/N0 (InkDim) -->
     <LinearLayout
         android:orientation="horizontal"
         android:layout_width="match_parent"
@@ -33,7 +33,7 @@
             android:id="@+id/sky_legend_cn0_left_line4"
             android:layout_width="1dp"
             android:layout_height="@dimen/sky_legend_cn0_large_line"
-            android:background="@color/cn0_meter_border" />
+            android:background="#646D80" />
         <Space
             android:layout_width="0dp"
             android:layout_height="1dp"
@@ -43,7 +43,7 @@
             android:id="@+id/sky_legend_cn0_left_line3"
             android:layout_width="1dp"
             android:layout_height="@dimen/sky_legend_cn0_small_line"
-            android:background="@color/cn0_meter_border" />
+            android:background="#646D80" />
         <Space
             android:layout_width="0dp"
             android:layout_height="1dp"
@@ -53,7 +53,7 @@
             android:id="@+id/sky_legend_cn0_left_line2"
             android:layout_width="1dp"
             android:layout_height="@dimen/sky_legend_cn0_medium_line"
-            android:background="@color/cn0_meter_border" />
+            android:background="#646D80" />
         <Space
             android:layout_width="0dp"
             android:layout_height="1dp"
@@ -63,7 +63,7 @@
             android:id="@+id/sky_legend_cn0_left_line1"
             android:layout_width="1dp"
             android:layout_height="@dimen/sky_legend_cn0_small_line"
-            android:background="@color/cn0_meter_border" />
+            android:background="#646D80" />
         <Space
             android:layout_width="0dp"
             android:layout_height="1dp"
@@ -73,7 +73,7 @@
             android:id="@+id/sky_legend_cn0_center_line"
             android:layout_width="1dp"
             android:layout_height="@dimen/sky_legend_cn0_large_line"
-            android:background="@color/cn0_meter_border" />
+            android:background="#646D80" />
         <Space
             android:layout_width="0dp"
             android:layout_height="1dp"
@@ -83,7 +83,7 @@
             android:id="@+id/sky_legend_cn0_right_line1"
             android:layout_width="1dp"
             android:layout_height="@dimen/sky_legend_cn0_small_line"
-            android:background="@color/cn0_meter_border" />
+            android:background="#646D80" />
         <Space
             android:layout_width="0dp"
             android:layout_height="1dp"
@@ -93,7 +93,7 @@
             android:id="@+id/sky_legend_cn0_right_line2"
             android:layout_width="1dp"
             android:layout_height="@dimen/sky_legend_cn0_medium_line"
-            android:background="@color/cn0_meter_border" />
+            android:background="#646D80" />
         <Space
             android:layout_width="0dp"
             android:layout_height="1dp"
@@ -103,7 +103,7 @@
             android:id="@+id/sky_legend_cn0_right_line3"
             android:layout_width="1dp"
             android:layout_height="@dimen/sky_legend_cn0_small_line"
-            android:background="@color/cn0_meter_border" />
+            android:background="#646D80" />
         <Space
             android:layout_width="0dp"
             android:layout_height="1dp"
@@ -113,10 +113,10 @@
             android:id="@+id/sky_legend_cn0_right_line4"
             android:layout_width="1dp"
             android:layout_height="@dimen/sky_legend_cn0_large_line"
-            android:background="@color/cn0_meter_border" />
+            android:background="#646D80" />
     </LinearLayout>
 
-    <!-- C/N0 meter text-->
+    <!-- Valori della scala (dB-Hz), cifre tabulari -->
     <LinearLayout
         android:orientation="horizontal"
         android:layout_width="match_parent"
@@ -127,6 +127,9 @@
         <TextView
             android:id="@+id/sky_legend_cn0_left_text"
             style="@style/sky_legend_value"
+            android:textColor="#9AA3B5"
+            android:textSize="10sp"
+            android:fontFeatureSettings="tnum"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/sky_legend_cn0_low" />
@@ -138,6 +141,9 @@
         <TextView
             android:id="@+id/sky_legend_cn0_left_center_text"
             style="@style/sky_legend_value"
+            android:textColor="#9AA3B5"
+            android:textSize="10sp"
+            android:fontFeatureSettings="tnum"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/sky_legend_cn0_low_middle" />
@@ -149,6 +155,9 @@
         <TextView
             android:id="@+id/sky_legend_cn0_center_text"
             style="@style/sky_legend_value"
+            android:textColor="#9AA3B5"
+            android:textSize="10sp"
+            android:fontFeatureSettings="tnum"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -162,6 +171,9 @@
         <TextView
             android:id="@+id/sky_legend_cn0_right_center_text"
             style="@style/sky_legend_value"
+            android:textColor="#9AA3B5"
+            android:textSize="10sp"
+            android:fontFeatureSettings="tnum"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="center_horizontal"
@@ -175,6 +187,9 @@
         <TextView
             android:id="@+id/sky_legend_cn0_right_text"
             style="@style/sky_legend_value"
+            android:textColor="#9AA3B5"
+            android:textSize="10sp"
+            android:fontFeatureSettings="tnum"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/sky_legend_cn0_high" />

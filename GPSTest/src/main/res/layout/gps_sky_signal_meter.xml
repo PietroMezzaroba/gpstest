@@ -15,6 +15,9 @@
 ** limitations under the License.
 */
 -->
+<!-- Barra C/N0 con i due cursori (media in uso / media ricevuti). Larghezze e margini restano
+     quelli di dimens.xml: SkyFragment e LibUIUtils ci calcolano la posizione dei cursori.
+     Il gradiente (rosso → ambra → verde) e i colori dei cursori li imposta SkyFragment. -->
 <RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/sky_signal_legend"
@@ -22,27 +25,20 @@
     android:layout_width="wrap_content"
     android:clipChildren="false">
 
-    <!-- Colored C/N0 legend -->
+    <!-- Barra a gradiente -->
     <androidx.appcompat.widget.AppCompatImageView
         android:id="@+id/sky_legend_cn0"
         android:layout_width="@dimen/cn0_meter_width"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="3dp"
-        android:layout_marginBottom="5dp"
+        android:layout_height="8dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginBottom="4dp"
         android:layout_marginLeft="20dp"
         android:layout_marginStart="20dp"
         android:layout_marginRight="20dp"
         android:layout_marginEnd="20dp"
         android:layout_below="@+id/cn0_indicator_in_view"
         android:layout_centerHorizontal="true"
-        android:background="@color/cn0_meter_border"
-        android:paddingLeft="1dp"
-        android:paddingRight="1dp"
-        android:paddingTop="2dp"
-        android:paddingBottom="2dp"
-        android:adjustViewBounds="true"
-        android:scaleType="fitXY"
-        app:srcCompat="@drawable/signal_gradient" />
+        android:importantForAccessibility="no" />
 
     <ImageView
         android:id="@+id/cn0_indicator_in_view"
@@ -53,16 +49,17 @@
         android:layout_below="@id/cn0_text_in_view"
         android:layout_marginLeft="@dimen/cn0_indicator_min_left_margin"
         android:layout_marginStart="@dimen/cn0_indicator_min_left_margin"
-        android:layout_marginBottom="-3dp"
+        android:layout_marginBottom="-4dp"
         app:srcCompat="@drawable/ic_cn0_indicator"
         android:visibility="invisible"
-        app:tint="@color/red" />
+        android:importantForAccessibility="no"
+        app:tint="#9AA3B5" />
 
     <include
         android:id="@+id/cn0_text_in_view"
         layout="@layout/cn0_in_view_value_text"
         android:layout_marginTop="1dp"
-        android:layout_marginBottom="-7dp"
+        android:layout_marginBottom="-5dp"
         android:layout_marginLeft="@dimen/cn0_textview_min_left_margin"
         android:layout_marginStart="@dimen/cn0_textview_min_left_margin"
         android:layout_width="wrap_content"
@@ -78,15 +75,17 @@
         android:layout_below="@id/cn0_text_used"
         android:layout_marginLeft="@dimen/cn0_indicator_min_left_margin"
         android:layout_marginStart="@dimen/cn0_indicator_min_left_margin"
-        android:layout_marginBottom="-3dp"
+        android:layout_marginBottom="-4dp"
         app:srcCompat="@drawable/ic_cn0_indicator"
-        android:visibility="invisible" />
+        android:visibility="invisible"
+        android:importantForAccessibility="no"
+        app:tint="#F3F5F8" />
 
     <include
         android:id="@+id/cn0_text_used"
         layout="@layout/cn0_used_value_text"
         android:layout_marginTop="1dp"
-        android:layout_marginBottom="-7dp"
+        android:layout_marginBottom="-5dp"
         android:layout_marginLeft="@dimen/cn0_textview_min_left_margin"
         android:layout_marginStart="@dimen/cn0_textview_min_left_margin"
         android:layout_width="wrap_content"

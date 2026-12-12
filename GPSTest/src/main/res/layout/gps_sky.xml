@@ -16,67 +16,79 @@
 ** limitations under the License.
 */
 -->
+<!-- Bussola / Cielo in stile Aviation OLED: il cielo sta direttamente sul fondo BgDeep e prende
+     tutta la larghezza; sotto, pannello C/N0 medio e legenda compatta (espandibile). -->
 <ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    xmlns:tools="http://schemas.android.com/tools">
+    android:background="#0A0B0E"
+    android:fillViewport="true">
 
-    <RelativeLayout
-        android:layout_width="fill_parent"
+    <LinearLayout
+        android:id="@+id/sky_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:clipChildren="false">
-
-        <ImageView
-            android:id="@+id/sky_lock"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_alignParentTop="true"
-            android:layout_alignParentStart="true"
-            android:layout_marginStart="15dp"
-            android:layout_marginTop="15dp"
-            app:srcCompat="@drawable/ic_baseline_lock_24"
-            android:visibility="gone"
-            tools:visibility="visible"
-            android:contentDescription="@string/lock"/>
+        android:orientation="vertical"
+        android:paddingStart="14dp"
+        android:paddingEnd="14dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="20dp"
+        android:clipChildren="false"
+        android:clipToPadding="false">
 
         <androidx.compose.ui.platform.ComposeView
             android:id="@+id/filter_view"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_alignParentTop="true"
-            android:layout_centerHorizontal="true"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="5dp"/>
+            android:layout_gravity="center_horizontal" />
 
-        <com.android.gpstest.view.GpsSkyView
-            android:id="@+id/sky_view"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="5dp"
-            android:layout_below="@id/filter_view"/>
-
-        <include layout="@layout/gps_sky_cn0_indicator_card"
-            android:id="@+id/sky_cn0_indicator_card"
-            android:layout_width="fill_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="@dimen/sky_margin"
-            android:layout_marginLeft="@dimen/sky_margin"
-            android:layout_marginStart="@dimen/sky_margin"
-            android:layout_marginRight="@dimen/sky_margin"
-            android:layout_marginEnd="@dimen/sky_margin"
-            android:layout_below="@id/sky_view"/>
-
-        <include layout="@layout/gps_sky_legend_card"
-            android:id="@+id/sky_legend_card"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/sky_cn0_indicator_card"
-            android:layout_marginLeft="@dimen/sky_margin"
-            android:layout_marginStart="@dimen/sky_margin"
-            android:layout_marginRight="@dimen/sky_margin"
-            android:layout_marginEnd="@dimen/sky_margin"
-            android:layout_marginBottom="@dimen/sky_margin"
-            android:layout_centerHorizontal="true"/>
-    </RelativeLayout>
+            android:layout_marginTop="4dp">
+
+            <com.android.gpstest.view.GpsSkyView
+                android:id="@+id/sky_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content" />
+
+            <!-- Chip FIX nell'angolo in alto a sinistra (gli angoli del quadrato sono liberi) -->
+            <TextView
+                android:id="@+id/sky_lock"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_marginStart="4dp"
+                android:layout_marginTop="4dp"
+                android:paddingStart="10dp"
+                android:paddingEnd="10dp"
+                android:paddingTop="4dp"
+                android:paddingBottom="4dp"
+                android:text="FIX"
+                android:textColor="#2DD48F"
+                android:textSize="11sp"
+                android:textStyle="bold"
+                android:letterSpacing="0.08"
+                android:fontFeatureSettings="tnum"
+                android:contentDescription="@string/lock"
+                android:visibility="gone"
+                tools:visibility="visible"
+                tools:ignore="HardcodedText" />
+        </FrameLayout>
+
+        <include
+            android:id="@+id/sky_cn0_indicator_card"
+            layout="@layout/gps_sky_cn0_indicator_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp" />
+
+        <include
+            android:id="@+id/sky_legend_card"
+            layout="@layout/gps_sky_legend_card"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp" />
+    </LinearLayout>
 </ScrollView>

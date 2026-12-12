@@ -15,35 +15,68 @@
 ** limitations under the License.
 */
 -->
-<!-- C/N0 legend title and units-->
+<!-- Intestazione del pannello C/N0: etichetta + unità a sinistra, chiave dei due cursori a destra
+     (pieno = media dei satelliti in uso, contorno = media dei ricevuti; stessa convenzione del cielo) -->
 <LinearLayout
     xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/sky_legend_cn0_title_layout"
-    android:layout_width="wrap_content"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:orientation="vertical" >
-    <TextView
-        android:id="@+id/sky_legend_cn0_avg"
-        style="@style/sky_legend_label"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:text="@string/avg_cn0_label"
-        android:textAlignment="center" />
+    android:gravity="center_vertical"
+    android:orientation="horizontal"
+    tools:ignore="HardcodedText">
+
     <TextView
         android:id="@+id/sky_legend_cn0_title"
-        style="@style/sky_legend_label"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:text="@string/gps_cn0_column_label"
-        android:textAlignment="center" />
+        android:text="C/N0 MEDIO"
+        android:textColor="#9AA3B5"
+        android:textSize="10.5sp"
+        android:letterSpacing="0.09"
+        android:fontFamily="sans-serif-medium"
+        android:maxLines="1" />
+
     <TextView
         android:id="@+id/sky_legend_cn0_units"
-        style="@style/sky_legend_value"
+        android:layout_width="0dp"
+        android:layout_height="wrap_content"
+        android:layout_weight="1"
+        android:layout_marginStart="6dp"
+        android:text="dB-Hz"
+        android:textColor="#646D80"
+        android:textSize="11sp"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/sky_legend_cn0_key_used"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_gravity="center"
-        android:text="@string/sky_legend_cn0_units"
-        android:textAlignment="center" />
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
+        android:text="IN USO"
+        android:textColor="#0A0B0E"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.06"
+        android:maxLines="1" />
+
+    <TextView
+        android:id="@+id/sky_legend_cn0_key_in_view"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="6dp"
+        android:paddingStart="8dp"
+        android:paddingEnd="8dp"
+        android:paddingTop="2dp"
+        android:paddingBottom="2dp"
+        android:text="RICEVUTI"
+        android:textColor="#9AA3B5"
+        android:textSize="10sp"
+        android:textStyle="bold"
+        android:letterSpacing="0.06"
+        android:maxLines="1" />
 </LinearLayout>

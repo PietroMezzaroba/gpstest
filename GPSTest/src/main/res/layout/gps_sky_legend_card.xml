@@ -1,902 +1,984 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.cardview.widget.CardView xmlns:card_view="http://schemas.android.com/apk/res-auto"
+<!-- Legenda del cielo, pannello collassabile (Surface1, bordo Hairline, raggio 16 dp).
+     Chiusa: una riga con le forme delle costellazioni + chevron. Aperta: costellazioni con
+     bandiera, SBAS e significato dei simboli. L'apertura la gestisce SkyFragment. -->
+<com.google.android.material.card.MaterialCardView
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
+    xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/sky_shape_legend_card"
-    android:layout_width="fill_parent"
+    android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    card_view:cardUseCompatPadding="true"
-    card_view:cardCornerRadius="4dp"
-    android:foreground="?attr/selectableItemBackground">
+    app:cardBackgroundColor="#13151B"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:strokeColor="#242936"
+    app:strokeWidth="1dp"
+    tools:ignore="HardcodedText">
 
-    <RelativeLayout
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content">
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
 
-        <TextView
-            android:id="@+id/sky_legend_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_margin="10dp"
-            android:layout_centerHorizontal="true"
-            android:textStyle="bold"
-            android:text="@string/sky_legend_title" />
-
-        <TextView
-            android:id="@+id/sky_shape_gnss_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/sky_legend_title"
-            android:layout_marginLeft="10dp"
-            android:layout_marginStart="10dp"
-            android:textStyle="bold"
-            android:text="@string/sky_legend_shape_gnss_title" />
-
-        <TableLayout
-            android:id="@+id/sky_shape_legend_gnss"
+        <!-- Riga riassuntiva: tutta toccabile (48 dp), apre e chiude i dettagli -->
+        <LinearLayout
+            android:id="@+id/sky_legend_header"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_below="@+id/sky_shape_gnss_title"
-            android:layout_margin="5dp"
-            android:orientation="vertical"
-            android:layout_centerHorizontal="true">
+            android:minHeight="48dp"
+            android:paddingStart="10dp"
+            android:paddingEnd="10dp"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:background="?attr/selectableItemBackground"
+            android:clickable="true"
+            android:focusable="true">
 
-            <TableRow
+            <LinearLayout
+                android:id="@+id/sky_legend_summary"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/sky_legend_summary_gps"
+                        android:layout_width="9dp"
+                        android:layout_height="9dp"
+                        android:scaleType="fitCenter"
+                        app:srcCompat="@drawable/circle"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="GPS"
+                        android:textColor="#9AA3B5"
+                        android:textSize="11sp"
+                        android:maxLines="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/sky_legend_summary_glonass"
+                        android:layout_width="8dp"
+                        android:layout_height="8dp"
+                        android:scaleType="fitCenter"
+                        app:srcCompat="@drawable/square"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="GLO"
+                        android:textColor="#9AA3B5"
+                        android:textSize="11sp"
+                        android:maxLines="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/sky_legend_summary_galileo"
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:scaleType="fitCenter"
+                        app:srcCompat="@drawable/triangle"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="GAL"
+                        android:textColor="#9AA3B5"
+                        android:textSize="11sp"
+                        android:maxLines="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/sky_legend_summary_beidou"
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:scaleType="fitCenter"
+                        app:srcCompat="@drawable/pentagon"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="BDS"
+                        android:textColor="#9AA3B5"
+                        android:textSize="11sp"
+                        android:maxLines="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/sky_legend_summary_qzss"
+                        android:layout_width="9dp"
+                        android:layout_height="10dp"
+                        android:scaleType="fitCenter"
+                        app:srcCompat="@drawable/hexagon"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="QZSS"
+                        android:textColor="#9AA3B5"
+                        android:textSize="11sp"
+                        android:maxLines="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/sky_legend_summary_navic"
+                        android:layout_width="7dp"
+                        android:layout_height="11dp"
+                        android:scaleType="fitCenter"
+                        app:srcCompat="@drawable/circle"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="NavIC"
+                        android:textColor="#9AA3B5"
+                        android:textSize="11sp"
+                        android:maxLines="1" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:gravity="center"
+                    android:orientation="horizontal">
+
+                    <ImageView
+                        android:id="@+id/sky_legend_summary_sbas"
+                        android:layout_width="10dp"
+                        android:layout_height="10dp"
+                        android:scaleType="fitCenter"
+                        app:srcCompat="@drawable/diamond"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="SBAS"
+                        android:textColor="#9AA3B5"
+                        android:textSize="11sp"
+                        android:maxLines="1" />
+                </LinearLayout>
+
+            </LinearLayout>
+
+            <ImageView
+                android:id="@+id/sky_legend_expand"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginStart="4dp"
+                app:srcCompat="@drawable/ic_osnma_expand_more"
+                app:tint="#9AA3B5"
+                android:importantForAccessibility="no" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/sky_legend_details"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="12dp"
+            android:visibility="gone"
+            tools:visibility="visible">
+
+            <View
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="1dp"
+                android:background="#242936" />
+
+            <TextView
+                android:id="@+id/sky_shape_gnss_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="2dp"
+                android:text="COSTELLAZIONI (GNSS)"
+                android:textColor="#9AA3B5"
+                android:textSize="10.5sp"
+                android:letterSpacing="0.09"
+                android:fontFamily="sans-serif-medium" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_circle"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/circle"
-                    android:contentDescription="@string/circle"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line1a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/circle" />
                 <ImageView
                     android:id="@+id/legend_flag_usa"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_usa"
-                    android:contentDescription="@string/usa_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line1b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/usa_flag" />
 
                 <TextView
                     android:id="@+id/sky_navstar"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_navstar" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_navstar"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_square"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="11dp"
+                    android:layout_height="11dp"
+                    android:layout_marginStart="3.5dp"
+                    android:layout_marginEnd="3.5dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/square"
-                    android:contentDescription="@string/square"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line2a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/square" />
                 <ImageView
                     android:id="@+id/legend_flag_russia"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_russia"
-                    android:contentDescription="@string/russia_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line2b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/russia_flag" />
 
                 <TextView
                     android:id="@+id/sky_glonass_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_glonass" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_glonass"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_triangle"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginStart="2.5dp"
+                    android:layout_marginEnd="2.5dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/triangle"
-                    android:contentDescription="@string/triangle"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line3a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/triangle" />
                 <ImageView
                     android:id="@+id/legend_flag_galileo"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_european_union"
-                    android:contentDescription="@string/eu_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line3b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/eu_flag" />
 
                 <TextView
                     android:id="@+id/sky_galileo_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_galileo" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_galileo"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_pentagon"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginStart="2.5dp"
+                    android:layout_marginEnd="2.5dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/pentagon"
-                    android:contentDescription="@string/pentagon"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line4a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/pentagon" />
                 <ImageView
                     android:id="@+id/legend_flag_china"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_china"
-                    android:contentDescription="@string/china_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line4b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/china_flag" />
 
                 <TextView
                     android:id="@+id/sky_beidou_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_beidou" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_beidou"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_hexagon1"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="13dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="2.5dp"
+                    android:layout_marginEnd="2.5dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/hexagon"
-                    android:contentDescription="@string/hexagon"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line5a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/hexagon" />
                 <ImageView
                     android:id="@+id/legend_flag_japan"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_japan"
-                    android:contentDescription="@string/japan_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line5b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/japan_flag" />
 
                 <TextView
                     android:id="@+id/sky_japan_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_qzss" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_qzss"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_oval"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_oval_height"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="14dp"
+                    android:layout_height="9dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/circle"
-                    android:contentDescription="@string/oval"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line16a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/oval" />
                 <ImageView
                     android:id="@+id/legend_flag_irnss"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_india"
-                    android:contentDescription="@string/india_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line16b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/india_flag" />
 
                 <TextView
                     android:id="@+id/sky_irnss_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_irnss" />
-            </TableRow>
-        </TableLayout>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_irnss"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-        <TextView
-            android:id="@+id/sky_shape_sbas_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/sky_shape_legend_gnss"
-            android:layout_marginLeft="10dp"
-            android:layout_marginStart="10dp"
-            android:textStyle="bold"
-            android:text="@string/sky_legend_shape_sbas_title" />
+            <TextView
+                android:id="@+id/sky_shape_sbas_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="2dp"
+                android:text="AUMENTAZIONE (SBAS)"
+                android:textColor="#9AA3B5"
+                android:textSize="10.5sp"
+                android:letterSpacing="0.09"
+                android:fontFamily="sans-serif-medium" />
 
-        <TableLayout
-            android:id="@+id/sky_shape_legend_sbas"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/sky_shape_sbas_title"
-            android:layout_margin="5dp"
-            android:orientation="vertical"
-            android:layout_centerHorizontal="true">
-
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_diamond2"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/diamond"
-                    android:contentDescription="@string/diamond"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line7a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/diamond" />
                 <ImageView
                     android:id="@+id/legend_flag_waas"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_usa"
-                    android:contentDescription="@string/usa_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line7b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/usa_flag" />
 
                 <TextView
                     android:id="@+id/sky_waas_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_waas" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_waas"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_diamond3"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/diamond"
-                    android:contentDescription="@string/diamond"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line8a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/diamond" />
                 <ImageView
                     android:id="@+id/legend_flag_egnos"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_european_union"
-                    android:contentDescription="@string/eu_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line8b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/eu_flag" />
 
                 <TextView
                     android:id="@+id/sky_egnos_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_egnos" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_egnos"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_diamond1"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/diamond"
-                    android:contentDescription="@string/diamond"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line6a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/diamond" />
                 <ImageView
                     android:id="@+id/legend_flag_gagan"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_india"
-                    android:contentDescription="@string/india_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line6b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/india_flag" />
 
                 <TextView
                     android:id="@+id/sky_gagan_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_gagan" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_gagan"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_diamond4"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/diamond"
-                    android:contentDescription="@string/diamond"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line9a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/diamond" />
                 <ImageView
                     android:id="@+id/legend_flag_msas"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_japan"
-                    android:contentDescription="@string/japan_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line9b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/japan_flag" />
 
                 <TextView
                     android:id="@+id/sky_msas_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_msas" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_msas"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_diamond5"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/diamond"
-                    android:contentDescription="@string/diamond"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line10a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/diamond" />
                 <ImageView
                     android:id="@+id/legend_flag_sdcm"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_russia"
-                    android:contentDescription="@string/russia_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line10b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/russia_flag" />
 
                 <TextView
                     android:id="@+id/sky_sdcm_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_sdcm" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_sdcm"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_diamond6"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/diamond"
-                    android:contentDescription="@string/diamond"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line14a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/diamond" />
                 <ImageView
                     android:id="@+id/legend_flag_snas_5"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_china"
-                    android:contentDescription="@string/china_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line14b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/china_flag" />
 
                 <TextView
                     android:id="@+id/sky_astra_5b_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_snas" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_snas"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_diamond7"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/diamond"
-                    android:contentDescription="@string/diamond"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line15a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/diamond" />
                 <ImageView
                     android:id="@+id/legend_flag_saccsa"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_icao"
-                    android:contentDescription="@string/icao_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line15b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/icao_flag" />
 
                 <TextView
                     android:id="@+id/sky_saccsa_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_saccsa" />
-            </TableRow>
-            
-            <TableRow
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_saccsa"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_diamond8"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="12dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="3dp"
+                    android:layout_marginEnd="3dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/diamond"
-                    android:contentDescription="@string/diamond"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line17a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
-
+                    android:contentDescription="@string/diamond" />
                 <ImageView
                     android:id="@+id/legend_flag_southpan"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light"
-                    android:padding="1dp"
+                    android:layout_width="22dp"
+                    android:layout_height="12dp"
+                    android:layout_marginStart="12dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_flag_southpan"
-                    android:contentDescription="@string/southpan_flag"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line17b"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:contentDescription="@string/southpan_flag" />
 
                 <TextView
                     android:id="@+id/sky_southpan_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_southpan" />
-            </TableRow>
-            
-        </TableLayout>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_southpan"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-        <TextView
-            android:id="@+id/sky_shape_in_view_title"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/sky_shape_legend_sbas"
-            android:layout_marginLeft="10dp"
-            android:layout_marginStart="10dp"
-            android:textStyle="bold"
-            android:text="@string/sky_legend_shape_availability_title" />
+            <TextView
+                android:id="@+id/sky_shape_in_view_title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:layout_marginBottom="2dp"
+                android:text="SIMBOLI E SEGNALE"
+                android:textColor="#9AA3B5"
+                android:textSize="10.5sp"
+                android:letterSpacing="0.09"
+                android:fontFamily="sans-serif-medium" />
 
-        <TableLayout
-            android:id="@+id/sky_shape_legend_in_view"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_below="@+id/sky_shape_in_view_title"
-            android:layout_margin="5dp"
-            android:orientation="vertical"
-            android:layout_centerHorizontal="true">
-
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_not_in_view"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    app:srcCompat="@drawable/circle_not_in_view"
-                    android:contentDescription="@string/empty_shape"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line11a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginStart="2.5dp"
+                    android:layout_marginEnd="2.5dp"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@string/empty_shape" />
 
                 <TextView
                     android:id="@+id/sky_not_in_view_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_not_in_view" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_not_in_view"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_in_view"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    app:srcCompat="@drawable/circle_in_view"
-                    android:contentDescription="@string/filled_shape_no_border"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line12a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginStart="2.5dp"
+                    android:layout_marginEnd="2.5dp"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@string/filled_shape_no_border" />
 
                 <TextView
                     android:id="@+id/sky_in_view_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_in_view" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="Ricevuto, non usato nel fix"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_used_in_fix"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    app:srcCompat="@drawable/circle_used_in_fix"
-                    android:contentDescription="@string/filled_shape_with_border"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line13a"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    android:layout_width="13dp"
+                    android:layout_height="13dp"
+                    android:layout_marginStart="2.5dp"
+                    android:layout_marginEnd="2.5dp"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="@string/filled_shape_with_border" />
 
                 <TextView
                     android:id="@+id/sky_used_in_fix_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_shape_used_in_fix" />
-            </TableRow>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="@string/sky_legend_shape_used_in_fix"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
 
-            <TableRow
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/sky_legend_dual_frequency"
+                    android:layout_width="17dp"
+                    android:layout_height="17dp"
+                    android:layout_marginStart="0.5dp"
+                    android:layout_marginEnd="0.5dp"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Doppia frequenza" />
+
+                <TextView
+                    android:id="@+id/sky_dual_frequency_text"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="Seconda frequenza ricevuta (L5 / E5a / B2a)"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <ImageView
+                    android:id="@+id/sky_legend_cn0_scale"
+                    android:layout_width="17dp"
+                    android:layout_height="6dp"
+                    android:layout_marginStart="0.5dp"
+                    android:layout_marginEnd="0.5dp"
+                    android:scaleType="fitCenter"
+                    android:contentDescription="Scala C/N0" />
+
+                <TextView
+                    android:id="@+id/sky_cn0_scale_text"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="Colore = C/N0: rosso debole, ambra medio, verde forte"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_osnma_authenticated"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_osnma_authenticated"
-                    android:contentDescription="@string/osnma_mark_authenticated"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line_osnma_authenticated"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    app:tint="#2DD48F"
+                    android:contentDescription="@string/osnma_mark_authenticated" />
 
                 <TextView
                     android:id="@+id/sky_osnma_authenticated_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_osnma_authenticated" />
-            </TableRow>
-            <TableRow
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="Dati di navigazione Galileo autenticati (OSNMA)"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+            <LinearLayout
                 android:layout_width="match_parent"
-                android:layout_height="wrap_content">
+                android:layout_height="wrap_content"
+                android:minHeight="32dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
 
                 <ImageView
                     android:id="@+id/sky_legend_osnma_failed"
-                    android:layout_width="@dimen/sky_legend_shape_size"
-                    android:layout_height="@dimen/sky_legend_shape_size"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
+                    android:layout_width="14dp"
+                    android:layout_height="14dp"
+                    android:layout_marginStart="2dp"
+                    android:layout_marginEnd="2dp"
+                    android:scaleType="fitCenter"
                     app:srcCompat="@drawable/ic_osnma_failed"
-                    android:contentDescription="@string/osnma_mark_failed"/>
-
-                <View
-                    android:id="@+id/sky_legend_shape_line_osnma_failed"
-                    android:layout_width="@dimen/sky_legend_shape_small_line"
-                    android:layout_height="1dp"
-                    android:layout_gravity="center_vertical"
-                    android:layout_margin="5dp"
-                    android:background="@color/body_text_2_light" />
+                    app:tint="#FF5A5F"
+                    android:contentDescription="@string/osnma_mark_failed" />
 
                 <TextView
                     android:id="@+id/sky_osnma_failed_text"
-                    android:layout_width="wrap_content"
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_margin="5dp"
-                    android:text="@string/sky_legend_osnma_failed" />
-            </TableRow>
-        </TableLayout>
-    </RelativeLayout>
-</androidx.cardview.widget.CardView>
+                    android:layout_weight="1"
+                    android:layout_marginStart="12dp"
+                    android:text="Tag OSNMA fallito negli ultimi 10 minuti"
+                    android:textColor="#F3F5F8"
+                    android:textSize="13sp" />
+            </LinearLayout>
+
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

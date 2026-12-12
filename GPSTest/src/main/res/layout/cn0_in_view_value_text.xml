@@ -8,4 +8,9 @@
     android:text="38.2"
     style="@style/cn0_avg_value_in_view"
     android:layout_span="2"
-    android:layout_alignParentRight="true" />
+    android:layout_alignParentRight="true"
+    android:textColor="#9AA3B5"
+    android:textSize="11sp"
+    android:textStyle="bold"
+    android:fontFeatureSettings="tnum"
+    android:includeFontPadding="false" />

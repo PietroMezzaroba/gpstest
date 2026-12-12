@@ -17,10 +17,16 @@
 package com.android.gpstest.ui.sky
 
 import android.content.SharedPreferences
-import android.graphics.Color
+import android.graphics.LinearGradient
+import android.graphics.Shader
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.ShapeDrawable
+import android.graphics.drawable.shapes.RoundRectShape
+import android.os.Build
 import android.os.Bundle
+import android.transition.AutoTransition
+import android.transition.TransitionManager
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -32,7 +38,6 @@ import android.widget.RelativeLayout
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.ui.platform.ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed
-import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
 import androidx.interpolator.view.animation.FastOutSlowInInterpolator
@@ -56,12 +61,12 @@ import com.android.gpstest.library.ui.SignalInfoViewModel
 import com.android.gpstest.library.util.LibUIUtils
 import com.android.gpstest.library.util.MathUtils
 import com.android.gpstest.library.util.PreferenceUtil
-import com.android.gpstest.library.util.PreferenceUtil.darkTheme
 import com.android.gpstest.library.util.PreferenceUtils
 import com.android.gpstest.library.util.PreferenceUtils.clearGnssFilter
 import com.android.gpstest.library.util.PreferenceUtils.gnssFilter
 import com.android.gpstest.ui.status.Filter
 import com.android.gpstest.ui.theme.AppTheme
+import com.android.gpstest.view.GpsSkyView
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
@@ -78,7 +83,6 @@ class SkyFragment : Fragment() {
     // Binding variables
     private var _binding: GpsSkyBinding? = null
     private val binding get() = _binding
-    private lateinit var legendLines: List<View>
     private lateinit var legendShapes: List<ImageView>
     private lateinit var meter: GpsSkySignalMeterBinding
     private lateinit var legend: GpsSkyLegendCardBinding
@@ -88,10 +92,6 @@ class SkyFragment : Fragment() {
     var cn0UsedAvgAnimation: Animation? = null
     var cn0InViewAvgAnimationTextView: Animation? = null
     var cn0UsedAvgAnimationTextView: Animation? = null
-
-    // Default light theme values
-    private var usedCn0Background = R.drawable.cn0_round_corner_background_used
-    private var usedCn0IndicatorColor = Color.BLACK
 
     // Repository of location data that the service will observe, injected via Hilt
     @Inject
@@ -116,12 +116,16 @@ class SkyFragment : Fragment() {
     ): View {
         _binding = GpsSkyBinding.inflate(inflater, container, false)
         val v = binding!!.root
+        // Colori del cielo e della scala C/N0 sono semantici: niente inversione "force dark"
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) v.isForceDarkAllowed = false
         meter = binding!!.skyCn0IndicatorCard.gpsSkySignalMeter
         legend = binding!!.skyLegendCard
-        
+
         initFilterView(viewModel)
 
         initLegendViews()
+        initCockpitStyle()
+        initLegendToggle()
 
         Application.prefs.registerOnSharedPreferenceChangeListener(trackingListener)
 
@@ -129,30 +133,6 @@ class SkyFragment : Fragment() {
         observeOsnma()
 
         return v
-    }
-
-    override fun onResume() {
-        super.onResume()
-        val color: Int
-        if (darkTheme(app, prefs)) {
-            // Dark theme
-            color = ContextCompat.getColor(requireContext(), android.R.color.secondary_text_dark)
-            legend.skyLegendUsedInFix.setImageResource(R.drawable.circle_used_in_fix_dark)
-            usedCn0Background = R.drawable.cn0_round_corner_background_used_dark
-            usedCn0IndicatorColor = resources.getColor(android.R.color.darker_gray)
-        } else {
-            // Light theme
-            color = ContextCompat.getColor(requireContext(), R.color.body_text_2_light)
-            legend.skyLegendUsedInFix.setImageResource(R.drawable.circle_used_in_fix)
-            usedCn0Background = R.drawable.cn0_round_corner_background_used
-            usedCn0IndicatorColor = Color.BLACK
-        }
-        for (v in legendLines) {
-            v.setBackgroundColor(color)
-        }
-        for (v in legendShapes) {
-            v.setColorFilter(color)
-        }
     }
 
     override fun onDestroyView() {
@@ -232,7 +212,6 @@ class SkyFragment : Fragment() {
 
     private fun updateGnssStatus(statuses: List<SatelliteStatus>) {
         binding?.skyView?.setStatus(statuses)
-        updateCn0AvgMeterText()
         updateCn0Avgs()
     }
 
@@ -270,7 +249,7 @@ class SkyFragment : Fragment() {
             // Dispose the Composition when the view's LifecycleOwner is destroyed
             setViewCompositionStrategy(DisposeOnViewTreeLifecycleDestroyed)
             setContent {
-                AppTheme(darkTheme = darkTheme(app, prefs)) {
+                AppTheme(darkTheme = true) {
                     val allStatuses: List<SatelliteStatus> by viewModel.allStatuses.observeAsState(emptyList())
                     val satelliteMetadata: SatelliteMetadata by viewModel.filteredSatelliteMetadata.observeAsState(
                         SatelliteMetadata()
@@ -290,54 +269,7 @@ class SkyFragment : Fragment() {
      * Initialize the views in the C/N0 and Shape legends
      */
     private fun initLegendViews() {
-        // Avg C/N0 indicator lines
-        val cn0 = meter.signalMeterTicksAndText
-        legendLines = listOf(
-            cn0.skyLegendCn0LeftLine4,
-            cn0.skyLegendCn0LeftLine3,
-            cn0.skyLegendCn0LeftLine2,
-            cn0.skyLegendCn0LeftLine1,
-            cn0.skyLegendCn0CenterLine,
-            cn0.skyLegendCn0RightLine1,
-            cn0.skyLegendCn0RightLine2,
-            cn0.skyLegendCn0RightLine3,
-            cn0.skyLegendCn0RightLine4,
-            legend.skyLegendShapeLine1a,
-            legend.skyLegendShapeLine1b,
-            legend.skyLegendShapeLine2a,
-            legend.skyLegendShapeLine2b,
-            legend.skyLegendShapeLine3a,
-            legend.skyLegendShapeLine3b,
-            legend.skyLegendShapeLine4a,
-            legend.skyLegendShapeLine4b,
-            legend.skyLegendShapeLine5a,
-            legend.skyLegendShapeLine5b,
-            legend.skyLegendShapeLine6a,
-            legend.skyLegendShapeLine6b,
-            legend.skyLegendShapeLine7a,
-            legend.skyLegendShapeLine7b,
-            legend.skyLegendShapeLine8a,
-            legend.skyLegendShapeLine8b,
-            legend.skyLegendShapeLine9a,
-            legend.skyLegendShapeLine9b,
-            legend.skyLegendShapeLine10a,
-            legend.skyLegendShapeLine10b,
-            legend.skyLegendShapeLine11a,
-            legend.skyLegendShapeLine12a,
-            legend.skyLegendShapeLine13a,
-            legend.skyLegendShapeLine14a,
-            legend.skyLegendShapeLine14b,
-            legend.skyLegendShapeLine15a,
-            legend.skyLegendShapeLine15b,
-            legend.skyLegendShapeLine16a,
-            legend.skyLegendShapeLine16b,
-            legend.skyLegendShapeLine17a,
-            legend.skyLegendShapeLine17b,
-            legend.skyLegendShapeLineOsnmaAuthenticated,
-            legend.skyLegendShapeLineOsnmaFailed
-        )
-
-        // Shape Legend shapes
+        // Forme delle costellazioni nella legenda, tinte con InkSecondary
         legendShapes = listOf(
             legend.skyLegendCircle,
             legend.skyLegendSquare,
@@ -352,21 +284,142 @@ class SkyFragment : Fragment() {
             legend.skyLegendDiamond5,
             legend.skyLegendDiamond6,
             legend.skyLegendDiamond7,
-            legend.skyLegendDiamond8
+            legend.skyLegendDiamond8,
+            legend.skyLegendSummaryGps,
+            legend.skyLegendSummaryGlonass,
+            legend.skyLegendSummaryGalileo,
+            legend.skyLegendSummaryBeidou,
+            legend.skyLegendSummaryQzss,
+            legend.skyLegendSummaryNavic,
+            legend.skyLegendSummarySbas
         )
+        for (v in legendShapes) {
+            v.setColorFilter(GpsSkyView.INK_SECONDARY)
+        }
     }
 
-    private fun updateCn0AvgMeterText() {
-        binding?.skyCn0IndicatorCard?.gpsSkySignalTitle?.apply {
-            skyLegendCn0Title.setText(R.string.gps_cn0_column_label)
-            skyLegendCn0Units.setText(R.string.sky_legend_cn0_units)
+    /**
+     * Applica la palette Aviation OLED alle parti View: barra C/N0 a gradiente semantico, chiave
+     * dei cursori, chip FIX e icone di stato della legenda (stessa convenzione del cielo).
+     */
+    private fun initCockpitStyle() {
+        val b = binding ?: return
+        val ctx = requireContext()
+
+        // Barra C/N0: rosso -> ambra -> verde, con le stesse soglie dei satelliti nel cielo
+        meter.skyLegendCn0.background = cn0ScaleDrawable(dp(4f).toFloat())
+
+        // Chiave dei due cursori nell'intestazione: pieno = in uso, contorno = ricevuti
+        b.skyCn0IndicatorCard.gpsSkySignalTitle.apply {
+            skyLegendCn0KeyUsed.background = pill(GpsSkyView.INK_SECONDARY, null)
+            skyLegendCn0KeyInView.background = pill(GpsSkyView.SURFACE_1, GpsSkyView.INK_SECONDARY)
         }
-        meter.signalMeterTicksAndText.apply {
-            skyLegendCn0LeftText.setText(R.string.sky_legend_cn0_low)
-            skyLegendCn0LeftCenterText.setText(R.string.sky_legend_cn0_low_middle)
-            skyLegendCn0CenterText.setText(R.string.sky_legend_cn0_middle)
-            skyLegendCn0RightCenterText.setText(R.string.sky_legend_cn0_middle_high)
-            skyLegendCn0RightText.setText(R.string.sky_legend_cn0_high)
+
+        // Chip FIX: verde al 16 % con bordo al 55 % (come StatusChip)
+        b.skyLock.background = pill(
+            withAlpha(GpsSkyView.ACCENT_EMERALD, 0.16f),
+            withAlpha(GpsSkyView.ACCENT_EMERALD, 0.55f)
+        )
+
+        // Icone di stato della legenda, disegnate come i simboli del cielo
+        legend.skyLegendNotInView.setImageDrawable(
+            oval(GpsSkyView.PLOT_BG, GpsSkyView.INK_DIM, dp(1.2f))
+        )
+        legend.skyLegendInView.setImageDrawable(
+            oval(GpsSkyView.PLOT_BG, GpsSkyView.ACCENT_EMERALD, dp(1.7f))
+        )
+        legend.skyLegendUsedInFix.setImageDrawable(oval(GpsSkyView.ACCENT_EMERALD, null, 0))
+        legend.skyLegendDualFrequency.setImageDrawable(
+            LayerDrawable(
+                arrayOf(
+                    oval(android.graphics.Color.TRANSPARENT, GpsSkyView.ACCENT_AMBER, dp(1.4f)),
+                    oval(GpsSkyView.ACCENT_EMERALD, null, 0)
+                )
+            ).apply { setLayerInset(1, dp(4f), dp(4f), dp(4f), dp(4f)) }
+        )
+        legend.skyLegendCn0Scale.background = cn0ScaleDrawable(dp(3f).toFloat())
+        legend.skyLegendHeader.contentDescription = ctx.getString(R.string.sky_legend_title)
+    }
+
+    /** Legenda compatta di default: la riga riassuntiva apre e chiude i dettagli */
+    private fun initLegendToggle() {
+        val expanded = prefs.getBoolean(PREF_LEGEND_EXPANDED, false)
+        applyLegendExpanded(expanded, animate = false)
+        legend.skyLegendHeader.setOnClickListener {
+            val now = legend.skyLegendDetails.visibility != View.VISIBLE
+            prefs.edit().putBoolean(PREF_LEGEND_EXPANDED, now).apply()
+            applyLegendExpanded(now, animate = true)
+        }
+    }
+
+    private fun applyLegendExpanded(expanded: Boolean, animate: Boolean) {
+        val b = binding ?: return
+        if (animate) {
+            TransitionManager.beginDelayedTransition(
+                b.skyContent,
+                AutoTransition().setDuration(LibUIUtils.ANIMATION_DURATION_SHORT_MS.toLong())
+            )
+            legend.skyLegendExpand.animate()
+                .rotation(if (expanded) 180f else 0f)
+                .setDuration(LibUIUtils.ANIMATION_DURATION_SHORT_MS.toLong())
+                .setInterpolator(FastOutSlowInInterpolator())
+                .start()
+        } else {
+            legend.skyLegendExpand.rotation = if (expanded) 180f else 0f
+        }
+        legend.skyLegendDetails.visibility = if (expanded) View.VISIBLE else View.GONE
+        legend.skyLegendHeader.stateDescriptionCompat(expanded)
+        if (expanded && animate) {
+            // A transizione finita porta in vista la legenda appena aperta (il cielo scorre su)
+            b.root.postDelayed({
+                val bb = binding ?: return@postDelayed
+                val scroll = bb.root as? android.widget.ScrollView ?: return@postDelayed
+                val card = bb.skyLegendCard.root
+                val target = card.top + card.height - scroll.height + dp(20f)
+                if (target > scroll.scrollY) scroll.smoothScrollTo(0, minOf(target, card.top))
+            }, LibUIUtils.ANIMATION_DURATION_SHORT_MS + 60L)
+        }
+    }
+
+    private fun View.stateDescriptionCompat(expanded: Boolean) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            stateDescription = if (expanded) "Aperta" else "Chiusa"
+        }
+    }
+
+    private fun dp(value: Float): Int = LibUIUtils.dpToPixels(Application.app, value)
+
+    private fun withAlpha(color: Int, alpha: Float): Int =
+        (color and 0x00FFFFFF) or ((alpha * 255).toInt() shl 24)
+
+    /** Pillola arrotondata con riempimento e bordo opzionale (1 dp) */
+    private fun pill(fill: Int, stroke: Int?): GradientDrawable = GradientDrawable().apply {
+        shape = GradientDrawable.RECTANGLE
+        cornerRadius = dp(100f).toFloat()
+        setColor(fill)
+        if (stroke != null) setStroke(dp(1f), stroke)
+    }
+
+    private fun oval(fill: Int, stroke: Int?, strokePx: Int): GradientDrawable =
+        GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(fill)
+            if (stroke != null) setStroke(strokePx, stroke)
+        }
+
+    /** Rettangolo arrotondato con il gradiente della scala C/N0 */
+    private fun cn0ScaleDrawable(radius: Float): ShapeDrawable {
+        val radii = FloatArray(8) { radius }
+        return ShapeDrawable(RoundRectShape(radii, null, null)).apply {
+            val colors = GpsSkyView.cn0GradientColors()
+            val positions = GpsSkyView.cn0GradientPositions()
+            shaderFactory = object : ShapeDrawable.ShaderFactory() {
+                override fun resize(width: Int, height: Int): Shader =
+                    LinearGradient(
+                        0f, 0f, width.toFloat(), 0f, colors, positions,
+                        Shader.TileMode.CLAMP
+                    )
+            }
         }
     }
 
@@ -384,9 +437,6 @@ class SkyFragment : Fragment() {
         val minTextViewMarginPx = Application.app.resources
             .getDimension(R.dimen.cn0_textview_min_left_margin).toInt()
         val maxTextViewMarginPx = meterWidthPx + minTextViewMarginPx
-
-        // When both "in view" and "used" indicators and TextViews are shown, slide the "in view" TextView by this amount to the left to avoid overlap
-        val TEXTVIEW_NON_OVERLAP_OFFSET_DP = -16.0f
 
         // Calculate normal offsets for avg in view satellite C/N0 value TextViews
         var leftInViewTextViewMarginPx: Int? = null
@@ -406,13 +456,22 @@ class SkyFragment : Fragment() {
             )
         }
 
-        // See if we need to apply the offset margin to try and keep the two TextViews from overlapping by shifting one of the two left
+        // Se le due pillole si sovrapporrebbero, le allontaniamo simmetricamente attorno al punto
+        // medio: i cursori triangolari restano sul valore esatto, solo le etichette si scostano
         if (leftInViewTextViewMarginPx != null && leftUsedTextViewMarginPx != null) {
-            val offset = LibUIUtils.dpToPixels(Application.app, TEXTVIEW_NON_OVERLAP_OFFSET_DP)
-            if (leftInViewTextViewMarginPx <= leftUsedTextViewMarginPx) {
-                leftInViewTextViewMarginPx += offset
-            } else {
-                leftUsedTextViewMarginPx += offset
+            val inViewW = meter.cn0TextInView.cn0TextInView.width.takeIf { it > 0 } ?: dp(40f)
+            val usedW = meter.cn0TextUsed.cn0TextUsed.width.takeIf { it > 0 } ?: dp(40f)
+            val minSep = (inViewW + usedW) / 2 + dp(4f)
+            val distance = abs(leftInViewTextViewMarginPx - leftUsedTextViewMarginPx)
+            if (distance < minSep) {
+                val mid = (leftInViewTextViewMarginPx + leftUsedTextViewMarginPx) / 2
+                if (leftInViewTextViewMarginPx <= leftUsedTextViewMarginPx) {
+                    leftInViewTextViewMarginPx = mid - minSep / 2
+                    leftUsedTextViewMarginPx = mid + (minSep - minSep / 2)
+                } else {
+                    leftUsedTextViewMarginPx = mid - minSep / 2
+                    leftInViewTextViewMarginPx = mid + (minSep - minSep / 2)
+                }
             }
         }
 
@@ -425,29 +484,16 @@ class SkyFragment : Fragment() {
             meter.cn0TextInView.cn0TextInView.text =
                 String.format("%.1f", binding!!.skyView.cn0InViewAvg)
 
-            // Set color of TextView
+            // Ricevuti: pillola a contorno nel colore della scala, testo dello stesso colore
             val color = binding!!.skyView.getSatelliteColor(binding!!.skyView.cn0InViewAvg)
-            val background = ContextCompat.getDrawable(
-                Application.app,
-                R.drawable.cn0_round_corner_background_in_view
-            ) as LayerDrawable?
-
-            // Fill
-            val backgroundGradient =
-                background!!.findDrawableByLayerId(R.id.cn0_avg_in_view_fill) as GradientDrawable
-            backgroundGradient.setColor(color)
-
-            // Stroke
-            val borderGradient =
-                background.findDrawableByLayerId(R.id.cn0_avg_in_view_border) as GradientDrawable
-            borderGradient.setColor(color)
-            meter.cn0TextInView.cn0TextInView.background = background
+            meter.cn0TextInView.cn0TextInView.background = pill(GpsSkyView.SURFACE_2, color)
+            meter.cn0TextInView.cn0TextInView.setTextColor(color)
 
             // Set padding
             meter.cn0TextInView.cn0TextInView.setPadding(pSides, pTopBottom, pSides, pTopBottom)
 
-            // Set color of indicator
-            meter.cn0IndicatorInView.setColorFilter(color)
+            // Cursore dei ricevuti: neutro, per distinguerlo da quello dei satelliti in uso
+            meter.cn0IndicatorInView.setColorFilter(GpsSkyView.INK_SECONDARY)
 
             // Set position and visibility of TextView
             if (meter.cn0TextInView.cn0TextInView.visibility == View.VISIBLE) {
@@ -497,22 +543,16 @@ class SkyFragment : Fragment() {
         // Set avg C/N0 of satellites used in fix
         if (MathUtils.isValidFloat(binding!!.skyView.cn0UsedAvg)) {
             meter.cn0TextUsed.cn0TextUsed.text = String.format("%.1f", binding!!.skyView.cn0UsedAvg)
-            // Set color of TextView
+            // In uso: pillola piena nel colore della scala, testo scuro
             val color = binding!!.skyView.getSatelliteColor(binding!!.skyView.cn0UsedAvg)
-            val background =
-                ContextCompat.getDrawable(Application.app, usedCn0Background) as LayerDrawable?
-
-            // Fill
-            val backgroundGradient =
-                background!!.findDrawableByLayerId(R.id.cn0_avg_used_fill) as GradientDrawable
-            backgroundGradient.setColor(color)
-            meter.cn0TextUsed.cn0TextUsed.background = background
+            meter.cn0TextUsed.cn0TextUsed.background = pill(color, null)
+            meter.cn0TextUsed.cn0TextUsed.setTextColor(GpsSkyView.BG_DEEP)
 
             // Set padding
             meter.cn0TextUsed.cn0TextUsed.setPadding(pSides, pTopBottom, pSides, pTopBottom)
 
-            // Set color of indicator
-            meter.cn0IndicatorUsed.setColorFilter(usedCn0IndicatorColor)
+            // Cursore dei satelliti in uso nel colore della scala
+            meter.cn0IndicatorUsed.setColorFilter(color)
 
             // Set position and visibility of TextView
             if (meter.cn0TextUsed.cn0TextUsed.visibility == View.VISIBLE) {
@@ -604,5 +644,8 @@ class SkyFragment : Fragment() {
 
     companion object {
         const val TAG = "GpsSkyFragment"
+
+        /** Stato aperto/chiuso della legenda, ricordato fra le sessioni */
+        private const val PREF_LEGEND_EXPANDED = "pref_key_sky_legend_expanded"
     }
 }
