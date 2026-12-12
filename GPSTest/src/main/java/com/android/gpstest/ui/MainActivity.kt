@@ -70,6 +70,8 @@ import com.android.gpstest.library.util.PreferenceUtil.runInBackground
 import com.android.gpstest.library.util.PreferenceUtils.isTrackingStarted
 import com.android.gpstest.map.MapConstants
 import com.android.gpstest.ui.NavigationDrawerFragment.NavigationDrawerCallbacks
+import com.android.gpstest.flight.FlightFragment
+import com.android.gpstest.flight.FlightMonitor
 import com.android.gpstest.ui.sky.SkyFragment
 import com.android.gpstest.ui.status.StatusFragment
 import com.android.gpstest.util.BuildUtils
@@ -105,6 +107,7 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
     private var statusFragment: StatusFragment? = null
     private var mapFragment: MapFragment? = null
     private var skyFragment: SkyFragment? = null
+    private var flightFragment: FlightFragment? = null
     private var accuracyFragment: MapFragment? = null
 
     // Main signal view model
@@ -419,8 +422,9 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
     }
 
     override fun onPause() {
-        // Stop GNSS if this isn't a configuration change and the user hasn't opted to run in background
-        if (!isChangingConfigurations && !runInBackground(app, prefs)) {
+        // Stop GNSS if this isn't a configuration change, the user hasn't opted to run in background,
+        // and no flight CSV recording is currently active
+        if (!isChangingConfigurations && !runInBackground(app, prefs) && !FlightMonitor.isLogging()) {
             service?.unsubscribeToLocationUpdates()
         }
         super.onPause()
@@ -460,6 +464,10 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
             }
             NavigationDrawerFragment.NAVDRAWER_ITEM_ACCURACY -> if (currentNavDrawerPosition != NavigationDrawerFragment.NAVDRAWER_ITEM_ACCURACY) {
                 showAccuracyFragment()
+                currentNavDrawerPosition = item
+            }
+            NavigationDrawerFragment.NAVDRAWER_ITEM_FLIGHT -> if (currentNavDrawerPosition != NavigationDrawerFragment.NAVDRAWER_ITEM_FLIGHT) {
+                showFlightFragment()
                 currentNavDrawerPosition = item
             }
             NavigationDrawerFragment.NAVDRAWER_ITEM_INJECT_PSDS_DATA -> forcePsdsInjection()
@@ -503,6 +511,7 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
 
     private fun showStatusFragment() {
         val fm = supportFragmentManager
+        hideFlightFragment()
         // Hide everything that shouldn't be shown
         hideMapFragment()
         hideSkyFragment()
@@ -538,6 +547,7 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
 
     private fun showMapFragment() {
         val fm = supportFragmentManager
+        hideFlightFragment()
         // Hide everything that shouldn't be shown
         hideStatusFragment()
         hideSkyFragment()
@@ -576,6 +586,7 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
 
     private fun showSkyFragment() {
         val fm = supportFragmentManager
+        hideFlightFragment()
         // Hide everything that shouldn't be shown
         hideStatusFragment()
         hideMapFragment()
@@ -610,6 +621,7 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
 
     private fun showAccuracyFragment() {
         val fm = supportFragmentManager
+        hideFlightFragment()
         // Hide everything that shouldn't be shown
         hideStatusFragment()
         hideMapFragment()
@@ -642,6 +654,37 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
         accuracyFragment = fm.findFragmentByTag(MapConstants.MODE_ACCURACY) as MapFragment?
         if (accuracyFragment != null && !accuracyFragment!!.isHidden) {
             fm.beginTransaction().hide(accuracyFragment!!).commit()
+        }
+    }
+
+    private fun showFlightFragment() {
+        val fm = supportFragmentManager
+        hideStatusFragment()
+        hideMapFragment()
+        hideSkyFragment()
+        hideAccuracyFragment()
+        if (benchmarkController != null) {
+            benchmarkController!!.hide()
+        }
+        if (flightFragment == null) {
+            flightFragment = fm.findFragmentByTag(FlightFragment.TAG) as FlightFragment?
+            if (flightFragment == null) {
+                Log.d(TAG, "Creating new FlightFragment")
+                flightFragment = FlightFragment()
+                fm.beginTransaction()
+                    .add(R.id.fragment_container, flightFragment!!, FlightFragment.TAG)
+                    .commit()
+            }
+        }
+        supportFragmentManager.beginTransaction().show(flightFragment!!).commit()
+        title = resources.getString(R.string.gps_flight_title)
+    }
+
+    private fun hideFlightFragment() {
+        val fm = supportFragmentManager
+        flightFragment = fm.findFragmentByTag(FlightFragment.TAG) as FlightFragment?
+        if (flightFragment != null && !flightFragment!!.isHidden) {
+            fm.beginTransaction().hide(flightFragment!!).commit()
         }
     }
 

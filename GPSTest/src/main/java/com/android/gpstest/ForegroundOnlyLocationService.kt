@@ -44,6 +44,7 @@ import androidx.lifecycle.flowWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import com.android.gpstest.Application.Companion.app
 import com.android.gpstest.Application.Companion.prefs
+import com.android.gpstest.flight.FlightMonitor
 import com.android.gpstest.io.CsvFileLogger
 import com.android.gpstest.io.JsonFileLogger
 import com.android.gpstest.library.data.LocationRepository
@@ -180,6 +181,7 @@ class ForegroundOnlyLocationService : LifecycleService() {
                 GlobalScope.launch(Dispatchers.IO) {
                     initLogging()
                 }
+                FlightMonitor.onServiceStarted(applicationContext)
                 try {
                     observeFlows()
                 } catch (unlikely: Exception) {
@@ -245,6 +247,7 @@ class ForegroundOnlyLocationService : LifecycleService() {
     override fun onDestroy() {
         Log.d(TAG, "onDestroy()")
         stopLogging()
+        FlightMonitor.onServiceStopped()
         super.onDestroy()
     }
 
@@ -276,6 +279,7 @@ class ForegroundOnlyLocationService : LifecycleService() {
             cancelFlows()
             stopSelf()
             stopLogging()
+            FlightMonitor.onServiceStopped()
             isStarted = false
             PreferenceUtils.saveTrackingStarted(false, prefs)
             removeOngoingActivityNotification()
@@ -325,6 +329,7 @@ class ForegroundOnlyLocationService : LifecycleService() {
             .onEach {
                 //Log.d(TAG, "Service location: ${it.toNotificationTitle()}")
                 currentLocation = it
+                FlightMonitor.onLocation(it)
 
                 // Show location in notification
                 notificationManager.notify(
@@ -357,6 +362,7 @@ class ForegroundOnlyLocationService : LifecycleService() {
                 // Note - this Flow needs to be active so the Activity/Fragments get TTFF
                 // when it's created while the service is running in the background
                 currentSatellites = it.toSatelliteGroup()
+                FlightMonitor.onSatellites(it)
 
                 // Show location in notification
                 notificationManager.notify(
@@ -441,6 +447,7 @@ class ForegroundOnlyLocationService : LifecycleService() {
                 //Log.d(TAG, "Service measurement: $it")
                 // The receiver clock helps OSNMA time the Galileo pages
                 osnmaRepository.onMeasurements(it)
+                FlightMonitor.onMeasurements(it)
                 GlobalScope.launch(Dispatchers.IO) {
                     if (writeMeasurementToLogcat(app, prefs)) {
                         for (m in it.measurements) {
@@ -467,6 +474,12 @@ class ForegroundOnlyLocationService : LifecycleService() {
         osnmaFlow = osnmaRepository.state
             .onEach { state ->
                 val status = if (state.enabled) state.status else null
+                FlightMonitor.onOsnma(
+                    state.cardState.main.name,
+                    status?.authenticatedSatellites?.size ?: 0,
+                    status?.recentFailures()?.size ?: 0,
+                    state.clockOffsetSeconds,
+                )
                 val failed = osnmaFailureMonitor.check(status, SystemClock.elapsedRealtime())
                 if (failed.isNotEmpty()) notifyOsnmaFailure(failed)
                 if (status == null) {

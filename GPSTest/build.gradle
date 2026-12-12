@@ -6,6 +6,7 @@ apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 android {
     compileSdkVersion 36
+    buildToolsVersion "36.0.0"
 
     defaultConfig {
         minSdkVersion 24
@@ -95,6 +96,10 @@ android {
     }
 
     buildTypes {
+        debug {
+            // Pietro's build: installs next to the Play Store GPSTest
+            applicationIdSuffix ".pietro"
+        }
         release {
             minifyEnabled true
             shrinkResources true
