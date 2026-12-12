@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- GPSTest Volo: card ground truth in palette Aviation OLED (Surface1, filetto Hairline).
+     Colori esadecimali diretti: il layout sta in src/main e compila anche nella variante google. -->
 <com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
@@ -11,7 +13,11 @@
     android:layout_marginEnd="@dimen/status_margin"
     android:layout_marginTop="@dimen/status_margin"
     android:layout_marginBottom="@dimen/status_margin"
-    app:cardCornerRadius="5dp"
+    app:cardCornerRadius="16dp"
+    app:cardElevation="0dp"
+    app:cardBackgroundColor="#13151B"
+    app:strokeColor="#242936"
+    app:strokeWidth="1dp"
     android:animateLayoutChanges="true"
     tools:showIn="@layout/content_main"
     android:clickable="true"

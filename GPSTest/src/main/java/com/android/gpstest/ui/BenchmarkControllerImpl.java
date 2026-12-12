@@ -22,6 +22,7 @@ import static android.view.View.VISIBLE;
 
 import android.animation.LayoutTransition;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.location.Location;
@@ -43,7 +44,8 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.constraintlayout.motion.widget.MotionLayout;
 import androidx.constraintlayout.motion.widget.MotionLayout.TransitionListener;
-import androidx.core.content.ContextCompat;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.lifecycle.Observer;
 import androidx.lifecycle.ViewModelProviders;
 
@@ -67,7 +69,6 @@ import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
 import com.github.mikephil.charting.interfaces.datasets.ILineDataSet;
-import com.github.mikephil.charting.utils.ColorTemplate;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.textfield.TextInputLayout;
@@ -97,6 +98,17 @@ public class BenchmarkControllerImpl implements BenchmarkController {
 
     private static final float UNIT_VERT_BIAS_INCL_VERT_ERROR = 0.25f;
 
+    // Palette Aviation OLED di GPSTest Volo (stessi valori di CockpitTokens.kt). Il layout di
+    // Precisione sta in src/main e deve compilare anche nella variante google, quindi niente
+    // risorse colore definite solo in src/osmdroid.
+    private static final int OLED_SURFACE1 = 0xFF13151B;
+    private static final int OLED_HAIRLINE = 0xFF242936;
+    private static final int OLED_INK_SECONDARY = 0xFF9AA3B5;
+    private static final int OLED_INK_DIM = 0xFF646D80;
+    private static final int OLED_ACCENT_SKY = 0xFF4DA3FF;
+    private static final int OLED_ACCENT_AMBER = 0xFFFFB020;
+    private static final int OLED_STROKE_IDLE = 0xFF3A4152;
+
     MaterialCardView mGroundTruthCardView, mVerticalErrorCardView;
 
     MotionLayout mMotionLayout;
@@ -115,6 +127,10 @@ public class BenchmarkControllerImpl implements BenchmarkController {
     LineChart mErrorChart, mVertErrorChart;
 
     int mChartTextColor;
+
+    // Altezza base dell'intestazione del pannello (senza la barra di navigazione a gesti)
+    int mHeaderBaseHeight;
+    int mHeaderBasePaddingBottom;
 
     String mPrefDistanceUnits;
 
@@ -250,13 +266,9 @@ public class BenchmarkControllerImpl implements BenchmarkController {
     };
 
     public BenchmarkControllerImpl(AppCompatActivity activity, View v) {
-        if (Application.Companion.getPrefs().getBoolean(activity.getString(R.string.pref_key_dark_theme), false)) {
-            // Dark theme
-            mChartTextColor = ContextCompat.getColor(activity, R.color.body_text_1_dark);
-        } else {
-            // Light theme
-            mChartTextColor = ContextCompat.getColor(activity, R.color.body_text_1_light);
-        }
+        // Il pannello di Precisione e' sempre una superficie OLED scura (galleggia sul satellite),
+        // quindi assi e legenda usano InkSecondary con qualunque tema
+        mChartTextColor = OLED_INK_SECONDARY;
         mSlidingPanel = v.findViewById(R.id.bottom_sliding_layout);
         mSlidingPanelHeader = v.findViewById(R.id.sliding_panel_header);
         mErrorView = v.findViewById(R.id.error);
@@ -287,6 +299,7 @@ public class BenchmarkControllerImpl implements BenchmarkController {
         mLatText = v.findViewById(R.id.ground_truth_lat);
         mLongText = v.findViewById(R.id.ground_truth_long);
         mAltText = v.findViewById(R.id.ground_truth_alt);
+        styleGroundTruthInputs();
         mMotionLayout.setTransitionListener(new TransitionListener() {
             @Override
             public void onTransitionTrigger(MotionLayout motionLayout, int i, boolean b, float v) {
@@ -332,6 +345,8 @@ public class BenchmarkControllerImpl implements BenchmarkController {
         });
 
         setupSlidingPanel();
+        applyHeaderBackground(Application.Companion.getApp().getResources().getDimensionPixelSize(R.dimen.ground_truth_sliding_header_corner_radius));
+        applyNavigationBarInsets(v);
 
         mViewModel = ViewModelProviders.of(activity).get(BenchmarkViewModel.class);
         mViewModel.getAllowGroundTruthEdit().observe(activity, mAllowGroundTruthEditObserver);
@@ -466,6 +481,11 @@ public class BenchmarkControllerImpl implements BenchmarkController {
         Legend l = errorChart.getLegend();
         l.setEnabled(true);
         l.setTextColor(mChartTextColor);
+        l.setTextSize(11f);
+        l.setForm(Legend.LegendForm.LINE);
+        l.setFormSize(14f);
+        l.setFormLineWidth(2f);
+        l.setXEntrySpace(16f);
 
 //        // Modify the legend ...
 //        l.setForm(Legend.LegendForm.LINE);
@@ -475,6 +495,7 @@ public class BenchmarkControllerImpl implements BenchmarkController {
         XAxis xAxis = errorChart.getXAxis();
         //xAxis.setTypeface(tfLight);
         xAxis.setTextColor(mChartTextColor);
+        xAxis.setAxisLineColor(OLED_HAIRLINE);
         xAxis.setDrawGridLines(false);
         xAxis.setAvoidFirstLastClipping(true);
         xAxis.setEnabled(true);
@@ -486,9 +507,95 @@ public class BenchmarkControllerImpl implements BenchmarkController {
         leftAxis.setTextColor(mChartTextColor);
         leftAxis.setAxisMinimum(0f);
         leftAxis.setDrawGridLines(true);
+        leftAxis.setGridColor(OLED_HAIRLINE);
+        leftAxis.setGridLineWidth(1f);
+        leftAxis.setDrawAxisLine(false);
 
         YAxis rightAxis = errorChart.getAxisRight();
         rightAxis.setEnabled(false);
+
+        // Sfondo trasparente (lo da' la card Surface1) e testi di stato in palette
+        errorChart.setBackgroundColor(Color.TRANSPARENT);
+        errorChart.setNoDataTextColor(OLED_INK_DIM);
+        // Cifre tabulari su assi e legenda, cosi' i valori non "ballano" mentre arrivano i fix
+        errorChart.getRendererXAxis().getPaintAxisLabels().setFontFeatureSettings("tnum");
+        errorChart.getRendererLeftYAxis().getPaintAxisLabels().setFontFeatureSettings("tnum");
+        errorChart.getLegendRenderer().getLabelPaint().setFontFeatureSettings("tnum");
+    }
+
+    /**
+     * Porta i campi lat/long/alt della ground truth alla palette OLED: bordo Hairline a riposo,
+     * AccentSky a fuoco, etichette InkSecondary. Quando la card e' compressa i campi sono
+     * disabilitati ma i valori devono restare leggibili, quindi il bordo disabilitato e' Hairline.
+     */
+    private void styleGroundTruthInputs() {
+        ColorStateList stroke = new ColorStateList(
+                new int[][]{
+                        new int[]{-android.R.attr.state_enabled},
+                        new int[]{android.R.attr.state_focused},
+                        new int[]{}
+                },
+                new int[]{OLED_HAIRLINE, OLED_ACCENT_SKY, OLED_STROKE_IDLE});
+        ColorStateList hint = new ColorStateList(
+                new int[][]{
+                        new int[]{-android.R.attr.state_enabled},
+                        new int[]{android.R.attr.state_focused},
+                        new int[]{}
+                },
+                new int[]{OLED_INK_DIM, OLED_ACCENT_SKY, OLED_INK_SECONDARY});
+        for (TextInputLayout input : new TextInputLayout[]{mLatText, mLongText, mAltText}) {
+            input.setBoxStrokeColorStateList(stroke);
+            input.setDefaultHintTextColor(hint);
+            input.setHintTextColor(ColorStateList.valueOf(OLED_ACCENT_SKY));
+            input.setBoxBackgroundColor(Color.TRANSPARENT);
+        }
+    }
+
+    /**
+     * Fondo dell'intestazione del pannello: Surface1 con filetto Hairline, angoli superiori
+     * arrotondati del raggio indicato (si appiattiscono quando il pannello e' espanso).
+     */
+    private void applyHeaderBackground(float radius) {
+        GradientDrawable shape = new GradientDrawable();
+        shape.setCornerRadii(new float[]{radius, radius, radius, radius, 0, 0, 0, 0});
+        shape.setColor(OLED_SURFACE1);
+        shape.setStroke(Math.max(1, Math.round(Application.Companion.getApp().getResources().getDisplayMetrics().density)), OLED_HAIRLINE);
+        mSlidingPanelHeader.setBackground(shape);
+    }
+
+    /**
+     * L'app e' edge-to-edge: allunga l'intestazione del pannello della barra di navigazione a
+     * gesti (cosi' errori e etichette non finiscono sotto la maniglia di sistema) e aggiunge lo
+     * stesso spazio in fondo al contenuto scorrevole.
+     */
+    private void applyNavigationBarInsets(View root) {
+        mHeaderBaseHeight = Application.Companion.getApp().getResources().getDimensionPixelSize(R.dimen.ground_truth_sliding_header_height);
+        mHeaderBasePaddingBottom = mSlidingPanelHeader.getPaddingBottom();
+        View scroll = root.findViewById(R.id.sliding_panel_layout);
+        final View content = scroll instanceof ViewGroup && ((ViewGroup) scroll).getChildCount() > 0
+                ? ((ViewGroup) scroll).getChildAt(0) : null;
+        final int contentBasePaddingBottom = content != null ? content.getPaddingBottom() : 0;
+        ViewCompat.setOnApplyWindowInsetsListener(mSlidingPanelHeader, (view, insets) -> {
+            WindowInsetsCompat rootInsets = ViewCompat.getRootWindowInsets(view);
+            int navBottom = (rootInsets != null ? rootInsets : insets)
+                    .getInsets(WindowInsetsCompat.Type.navigationBars()).bottom;
+            ViewGroup.LayoutParams lp = mSlidingPanelHeader.getLayoutParams();
+            if (lp != null && lp.height != mHeaderBaseHeight + navBottom) {
+                lp.height = mHeaderBaseHeight + navBottom;
+                mSlidingPanelHeader.setLayoutParams(lp);
+            }
+            mSlidingPanelHeader.setPadding(mSlidingPanelHeader.getPaddingLeft(), mSlidingPanelHeader.getPaddingTop(),
+                    mSlidingPanelHeader.getPaddingRight(), mHeaderBasePaddingBottom + navBottom);
+            if (mSlidingPanel != null && mSlidingPanel.getPanelHeight() != mHeaderBaseHeight + navBottom) {
+                mSlidingPanel.setPanelHeight(mHeaderBaseHeight + navBottom);
+            }
+            if (content != null) {
+                content.setPadding(content.getPaddingLeft(), content.getPaddingTop(),
+                        content.getPaddingRight(), contentBasePaddingBottom + navBottom);
+            }
+            return insets;
+        });
+        ViewCompat.requestApplyInsets(mSlidingPanelHeader);
     }
 
     private void initChartUnits(LineChart errorChart) {
@@ -703,17 +810,16 @@ public class BenchmarkControllerImpl implements BenchmarkController {
 
         LineDataSet set = new LineDataSet(null, label);
         set.setAxisDependency(AxisDependency.LEFT);
-        if (setType == ERROR_SET) {
-            set.setColor(Color.RED);
-        } else {
-            set.setColor(ColorTemplate.getHoloBlue());
-        }
-        set.setCircleColor(Color.BLACK);
+        // Errore misurato in AccentAmber (attenzione), precisione stimata in AccentSky (primario)
+        int lineColor = setType == ERROR_SET ? OLED_ACCENT_AMBER : OLED_ACCENT_SKY;
+        set.setColor(lineColor);
+        set.setCircleColor(lineColor);
+        set.setDrawCircleHole(false);
         set.setLineWidth(2f);
         set.setCircleRadius(2f);
         set.setFillAlpha(65);
-        set.setFillColor(ColorTemplate.getHoloBlue());
-        set.setHighLightColor(Color.rgb(244, 117, 117));
+        set.setFillColor(OLED_ACCENT_SKY);
+        set.setHighLightColor(OLED_INK_SECONDARY);
         set.setValueTextSize(9f);
         set.setDrawValues(false);
         return set;
@@ -820,19 +926,7 @@ public class BenchmarkControllerImpl implements BenchmarkController {
             return;
         }
         float newOffset = MathUtils.mapToRange(slideOffset, ANIMATE_THRESHOLD_PERCENT, 1.0f, 0f, 1.0f);
-        GradientDrawable shape =  new GradientDrawable();
-        float[] corners = new float[8];
         float radius = (1 - newOffset) * Application.Companion.getApp().getResources().getDimensionPixelSize(R.dimen.ground_truth_sliding_header_corner_radius);
-        corners[0] = radius;
-        corners[1] = radius;
-        corners[2] = radius;
-        corners[3] = radius;
-        corners[4] = 0;
-        corners[5] = 0;
-        corners[6] = 0;
-        corners[7] = 0;
-        shape.setCornerRadii(corners);
-        shape.setColor(Application.Companion.getApp().getResources().getColor(R.color.colorPrimary));
-        mSlidingPanelHeader.setBackground(shape);
+        applyHeaderBackground(radius);
     }
 }

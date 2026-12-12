@@ -17,8 +17,15 @@
 package com.android.gpstest.ui
 
 import android.content.SharedPreferences
-import android.graphics.Color
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.ColorMatrix
+import android.graphics.ColorMatrixColorFilter
+import android.graphics.Paint
+import android.graphics.drawable.BitmapDrawable
+import android.graphics.drawable.Drawable
 import android.location.Location
+import android.os.Build
 import android.os.Bundle
 import android.preference.PreferenceManager
 import android.util.Log
@@ -26,6 +33,8 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.flowWithLifecycle
@@ -73,6 +82,10 @@ class MapFragment : Fragment(), MapInterface {
     var pathLines: MutableList<Polyline> = ArrayList()
     private var gotFix = false
 
+    // Resa scura della mappa (tile filtrati, marker e testi in palette Aviation OLED)
+    private var darkMap = false
+    private var copyrightOverlay: CopyrightOverlay? = null
+
     // User preferences for map rotation based on sensors
     private var rotate = false
     private var lastLocation: Location? = null
@@ -103,14 +116,19 @@ class MapFragment : Fragment(), MapInterface {
         )
         val map = MapView(inflater.context)
         this.map = map
+        // Il filtro scuro lo applichiamo noi sui tile: l'inversione di sistema ("Rendi scure
+        // piu' app") si sommerebbe al nostro filtro e renderebbe la mappa di nuovo chiara
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) map.isForceDarkAllowed = false
         map.setMultiTouchControls(true)
         map.setBuiltInZoomControls(false)
         map.controller.setZoom(3.0)
         rotationGestureOverlay = RotationGestureOverlay(map)
         rotationGestureOverlay!!.isEnabled = true
+        val copyright = CopyrightOverlay(inflater.context)
+        copyrightOverlay = copyright
         map.overlays.apply {
             add(rotationGestureOverlay)
-            add(CopyrightOverlay(inflater.context))
+            add(copyright)
         }
         lastLocation = null
         mapController = MapViewModelController(activity, this)
@@ -121,8 +139,76 @@ class MapFragment : Fragment(), MapInterface {
 
         addMapClickListener()
         observeLocationUpdateStates()
+        applyMapTheme()
+        observeNavigationBarInsets(map)
         return map
     }
+
+    /**
+     * Applica la resa della mappa in base alla preferenza tema esistente: con tema scuro i tile
+     * OSM passano da un filtro "notte" (inversione di luminanza a tinta preservata, desaturata e
+     * compressa fra BgDeep e un bianco smorzato), mentre il satellite di Precisione viene solo
+     * abbassato di luminosita'. Con tema chiaro la mappa resta quella originale.
+     */
+    private fun applyMapTheme() {
+        val map = map ?: return
+        darkMap = Application.prefs.getBoolean(getString(R.string.pref_key_dark_theme), false)
+        val ctx = Application.app
+        val tiles = map.overlayManager.tilesOverlay
+        if (darkMap) {
+            map.setBackgroundColor(ContextCompat.getColor(ctx, R.color.map_bg_deep))
+            // Il filtro colore vale anche per i tile "in caricamento": per le strade (filtro che
+            // inverte) si passano colori chiari che diventano BgDeep (fondo) e Surface2 (griglia),
+            // per il satellite (filtro che scurisce soltanto) direttamente le tinte scure
+            if (mapController?.mode == MapConstants.MODE_ACCURACY) {
+                tiles.loadingBackgroundColor = ContextCompat.getColor(ctx, R.color.map_bg_deep)
+                tiles.loadingLineColor = ContextCompat.getColor(ctx, R.color.map_surface2)
+                tiles.setColorFilter(satelliteNightFilter())
+            } else {
+                tiles.loadingBackgroundColor = LOADING_BG_PRE_FILTER
+                tiles.loadingLineColor = LOADING_LINE_PRE_FILTER
+                tiles.setColorFilter(streetNightFilter())
+            }
+        } else {
+            tiles.setColorFilter(null)
+            tiles.loadingBackgroundColor = LOADING_BG_LIGHT
+            tiles.loadingLineColor = LOADING_LINE_LIGHT
+        }
+        copyrightOverlay?.apply {
+            setTextColor(
+                ContextCompat.getColor(
+                    ctx, if (darkMap) R.color.map_ink_secondary else R.color.map_bg_deep
+                )
+            )
+            setTextSize(11)
+        }
+    }
+
+    /**
+     * Sposta l'attribuzione OSM sopra la barra di navigazione a gesti (l'app e' edge-to-edge) e,
+     * in Precisione, sopra l'intestazione del pannello scorrevole che copre il fondo della mappa.
+     */
+    private fun observeNavigationBarInsets(map: MapView) {
+        fun update(insets: WindowInsetsCompat?) {
+            val navBottom = insets?.getInsets(WindowInsetsCompat.Type.navigationBars())?.bottom ?: 0
+            val res = Application.app.resources
+            val margin = (8 * res.displayMetrics.density).toInt()
+            var bottom = navBottom + margin
+            if (mapController?.mode == MapConstants.MODE_ACCURACY) {
+                bottom += res.getDimensionPixelSize(R.dimen.ground_truth_sliding_header_height)
+            }
+            copyrightOverlay?.setOffset(margin + navLeft(insets), bottom)
+            map.invalidate()
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(map) { _, insets ->
+            update(ViewCompat.getRootWindowInsets(map) ?: insets)
+            insets
+        }
+        map.post { update(ViewCompat.getRootWindowInsets(map)) }
+    }
+
+    private fun navLeft(insets: WindowInsetsCompat?): Int =
+        insets?.getInsets(WindowInsetsCompat.Type.navigationBars())?.left ?: 0
 
     override fun onResume() {
         super.onResume()
@@ -144,6 +230,7 @@ class MapFragment : Fragment(), MapInterface {
             rotate = settings
                 .getBoolean(getString(R.string.pref_key_rotate_map_with_compass), true)
         }
+        applyMapTheme()
         map!!.onResume()
     }
 
@@ -331,9 +418,14 @@ class MapFragment : Fragment(), MapInterface {
             if (circle != null) {
                 horAccPolygon!!.points = circle
                 if (!map!!.overlays.contains(horAccPolygon)) {
-                    horAccPolygon!!.strokeWidth = 0.5f
+                    // Cerchio di precisione: velo AccentSky al 14 % con bordo netto da 1.5 dp
+                    horAccPolygon!!.outlinePaint.apply {
+                        color = ContextCompat.getColor(Application.app, R.color.map_accent_sky_stroke)
+                        strokeWidth = dp(1.5f)
+                        isAntiAlias = true
+                    }
                     horAccPolygon!!.setOnClickListener { _: Polygon?, _: MapView?, _: GeoPoint? -> false }
-                    horAccPolygon!!.fillColor =
+                    horAccPolygon!!.fillPaint.color =
                         ContextCompat.getColor(Application.app, R.color.horizontal_accuracy)
                     map!!.overlays.add(horAccPolygon)
                 }
@@ -353,7 +445,12 @@ class MapFragment : Fragment(), MapInterface {
             val points: List<GeoPoint> = listOf(gt, current)
             if (errorLine == null) {
                 errorLine = Polyline()
-                errorLine!!.color = Color.WHITE
+                errorLine!!.outlinePaint.apply {
+                    color = ContextCompat.getColor(Application.app, R.color.map_ink_primary)
+                    strokeWidth = dp(2f)
+                    strokeCap = Paint.Cap.ROUND
+                    isAntiAlias = true
+                }
                 errorLine!!.setPoints(points)
                 map!!.overlayManager.add(errorLine)
             } else {
@@ -367,8 +464,7 @@ class MapFragment : Fragment(), MapInterface {
         myLocationMarker!!.position = startPoint
         if (!map!!.overlays.contains(myLocationMarker)) {
             // This is the first fix when this fragment is active
-            myLocationMarker!!.icon =
-                ContextCompat.getDrawable(Application.app, R.drawable.my_location)
+            myLocationMarker!!.icon = locationMarkerIcon()
             myLocationMarker!!.setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
             map!!.overlays.remove(myLocationMarker)
             map!!.overlays.add(myLocationMarker)
@@ -427,8 +523,12 @@ class MapFragment : Fragment(), MapInterface {
         val line = Polyline()
         val points = listOf(MapUtils.makeGeoPoint(loc1), MapUtils.makeGeoPoint(loc2))
         line.setPoints(points)
-        line.color = Color.RED
-        line.width = 2.0f
+        line.outlinePaint.apply {
+            color = ContextCompat.getColor(Application.app, R.color.map_accent_crimson)
+            strokeWidth = dp(2f)
+            strokeCap = Paint.Cap.ROUND
+            isAntiAlias = true
+        }
         map!!.overlayManager.add(line)
         pathLines.add(line)
         return true
@@ -444,8 +544,96 @@ class MapFragment : Fragment(), MapInterface {
         pathLines = ArrayList()
     }
 
+    private fun dp(value: Float): Float = value * Application.app.resources.displayMetrics.density
+
+    /**
+     * Marker posizione disegnato a mano: alone AccentSky semitrasparente, anello chiaro e punto
+     * AccentSky pieno, cosi' resta nitido sia sui tile scuri sia sul satellite.
+     */
+    private fun locationMarkerIcon(): Drawable {
+        val ctx = Application.app
+        val size = dp(44f).toInt()
+        val c = size / 2f
+        val bitmap = Bitmap.createBitmap(size, size, Bitmap.Config.ARGB_8888)
+        val canvas = Canvas(bitmap)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG)
+        // Alone
+        paint.style = Paint.Style.FILL
+        paint.color = ContextCompat.getColor(ctx, R.color.map_accent_sky_halo)
+        canvas.drawCircle(c, c, c, paint)
+        // Anello chiaro (contrasto su qualsiasi fondo)
+        paint.color = ContextCompat.getColor(ctx, R.color.map_ink_primary)
+        canvas.drawCircle(c, c, dp(9f), paint)
+        // Punto
+        paint.color = ContextCompat.getColor(ctx, R.color.map_accent_sky)
+        canvas.drawCircle(c, c, dp(6.5f), paint)
+        return BitmapDrawable(ctx.resources, bitmap)
+    }
+
     companion object {
         private const val TAG = "GpsMapFragment"
+
+        // Tile in caricamento: valori prima del filtro notte (bianco -> BgDeep, #E6E8EC -> ~Surface2)
+        private const val LOADING_BG_PRE_FILTER = 0xFFFFFFFF.toInt()
+        private const val LOADING_LINE_PRE_FILTER = 0xFFE6E8EC.toInt()
+        // Valori predefiniti di osmdroid per il tema chiaro
+        private val LOADING_BG_LIGHT = android.graphics.Color.rgb(216, 208, 208)
+        private val LOADING_LINE_LIGHT = android.graphics.Color.rgb(200, 192, 192)
+
+        /**
+         * Filtro "notte" per i tile stradali OSM: inverte la luminanza, ruota la tinta di 180°
+         * (cosi' acqua e parchi restano blu e verdi), desatura e comprime il risultato fra
+         * BgDeep (#0A0B0E) e un bianco smorzato (#C8CED9) per non abbagliare sull'OLED.
+         */
+        private fun streetNightFilter(): ColorMatrixColorFilter {
+            val m = ColorMatrix(
+                floatArrayOf(
+                    -1f, 0f, 0f, 0f, 255f,
+                    0f, -1f, 0f, 0f, 255f,
+                    0f, 0f, -1f, 0f, 255f,
+                    0f, 0f, 0f, 1f, 0f
+                )
+            )
+            // Rotazione di tinta a luminanza costante (180°)
+            m.postConcat(
+                ColorMatrix(
+                    floatArrayOf(
+                        -0.574f, 1.430f, 0.144f, 0f, 0f,
+                        0.426f, 0.430f, 0.144f, 0f, 0f,
+                        0.426f, 1.430f, -0.856f, 0f, 0f,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                )
+            )
+            m.postConcat(ColorMatrix().apply { setSaturation(0.6f) })
+            m.postConcat(
+                ColorMatrix(
+                    floatArrayOf(
+                        0.745f, 0f, 0f, 0f, 10f,
+                        0f, 0.765f, 0f, 0f, 11f,
+                        0f, 0f, 0.796f, 0f, 14f,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                )
+            )
+            return ColorMatrixColorFilter(m)
+        }
+
+        /** Satellite in Precisione: solo un leggero abbassamento di luminosita' e saturazione. */
+        private fun satelliteNightFilter(): ColorMatrixColorFilter {
+            val m = ColorMatrix().apply { setSaturation(0.85f) }
+            m.postConcat(
+                ColorMatrix(
+                    floatArrayOf(
+                        0.78f, 0f, 0f, 0f, 0f,
+                        0f, 0.78f, 0f, 0f, 0f,
+                        0f, 0f, 0.80f, 0f, 2f,
+                        0f, 0f, 0f, 1f, 0f
+                    )
+                )
+            )
+            return ColorMatrixColorFilter(m)
+        }
         private const val MAP_TYPE_SATELLITE = "mapbox.satellite"
         private const val MAP_TYPE_STREETS = "barbeau/cju1g27421a0w1fmvsy13tjfv"
     }

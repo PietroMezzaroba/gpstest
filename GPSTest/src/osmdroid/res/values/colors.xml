@@ -14,9 +14,22 @@
     limitations under the License.
 -->
 <resources>
-    <!-- OSM Droid -->
-    <color name="horizontal_accuracy">#88C5CAE9</color>
+    <!-- OSM Droid: palette Aviation OLED di GPSTest Volo (stesse tinte di CockpitTokens.kt) -->
+    <color name="map_bg_deep">#0A0B0E</color>
+    <color name="map_surface2">#1B1F29</color>
+    <color name="map_ink_primary">#F3F5F8</color>
+    <color name="map_ink_secondary">#9AA3B5</color>
+    <color name="map_accent_sky">#4DA3FF</color>
+    <color name="map_accent_amber">#FFB020</color>
+    <color name="map_accent_crimson">#FF5A5F</color>
+    <!-- Alone del marker posizione: AccentSky al 22 % -->
+    <color name="map_accent_sky_halo">#384DA3FF</color>
+    <!-- Bordo del cerchio di precisione: AccentSky al 75 % -->
+    <color name="map_accent_sky_stroke">#BF4DA3FF</color>
 
-    <color name="my_location_marker_dark">@color/colorPrimary</color>
-    <color name="my_location_marker_light">@color/colorAccent</color>
+    <!-- Riempimento del cerchio di precisione orizzontale: AccentSky al 14 % -->
+    <color name="horizontal_accuracy">#244DA3FF</color>
+
+    <color name="my_location_marker_dark">#2F86E8</color>
+    <color name="my_location_marker_light">#4DA3FF</color>
 </resources>

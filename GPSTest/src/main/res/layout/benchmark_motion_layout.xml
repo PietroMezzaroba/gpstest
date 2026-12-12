@@ -14,20 +14,33 @@
 
     <TextView
         android:id="@+id/set_ground_truth1"
-        style="@style/TextAppearance.MaterialComponents.Headline5"
+        style="@style/TextAppearance.MaterialComponents.Headline6"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:textColor="#F3F5F8"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:letterSpacing="-0.01"
         android:text="@string/set_ground_truth_title" />
 
     <TextView
         android:id="@+id/set_ground_truth2"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:textColor="#9AA3B5"
+        android:textSize="13sp"
+        android:lineSpacingExtra="2sp"
         android:text="@string/set_ground_truth_subtitle" />
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/ground_truth_lat"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+        app:boxCornerRadiusTopStart="10dp"
+        app:boxCornerRadiusTopEnd="10dp"
+        app:boxCornerRadiusBottomStart="10dp"
+        app:boxCornerRadiusBottomEnd="10dp"
+        app:hintTextColor="#4DA3FF"
+        android:textColorHint="#9AA3B5"
         android:layout_width="100dp"
         android:layout_height="wrap_content">
 
@@ -40,12 +53,21 @@
             android:digits="0123456789,.-"
             android:singleLine="true"
             android:ellipsize="end"
+            android:textColor="#F3F5F8"
+            android:textColorHint="#9AA3B5"
+            android:fontFeatureSettings="tnum"
             android:textSize="@dimen/ground_truth_text_size_expanded" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/ground_truth_long"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+        app:boxCornerRadiusTopStart="10dp"
+        app:boxCornerRadiusTopEnd="10dp"
+        app:boxCornerRadiusBottomStart="10dp"
+        app:boxCornerRadiusBottomEnd="10dp"
+        app:hintTextColor="#4DA3FF"
+        android:textColorHint="#9AA3B5"
         android:layout_width="100dp"
         android:layout_height="wrap_content">
 
@@ -58,12 +80,21 @@
             android:digits="0123456789,.-"
             android:singleLine="true"
             android:ellipsize="end"
+            android:textColor="#F3F5F8"
+            android:textColorHint="#9AA3B5"
+            android:fontFeatureSettings="tnum"
             android:textSize="@dimen/ground_truth_text_size_expanded" />
     </com.google.android.material.textfield.TextInputLayout>
 
     <com.google.android.material.textfield.TextInputLayout
         android:id="@+id/ground_truth_alt"
         style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox.Dense"
+        app:boxCornerRadiusTopStart="10dp"
+        app:boxCornerRadiusTopEnd="10dp"
+        app:boxCornerRadiusBottomStart="10dp"
+        app:boxCornerRadiusBottomEnd="10dp"
+        app:hintTextColor="#4DA3FF"
+        android:textColorHint="#9AA3B5"
         android:layout_width="100dp"
         android:layout_height="wrap_content">
 
@@ -76,21 +107,40 @@
             android:inputType="numberDecimal|numberSigned"
             android:digits="0123456789,.-"
             android:singleLine="true"
+            android:textColor="#F3F5F8"
+            android:textColorHint="#9AA3B5"
+            android:fontFeatureSettings="tnum"
             android:textSize="@dimen/ground_truth_text_size_expanded" />
     </com.google.android.material.textfield.TextInputLayout>
 
-    <Button
+    <com.google.android.material.button.MaterialButton
         android:id="@+id/save"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:minWidth="96dp"
+        app:cornerRadius="10dp"
+        app:backgroundTint="#4DA3FF"
+        app:elevation="0dp"
+        android:stateListAnimator="@null"
+        android:textColor="#0A0B0E"
+        android:textStyle="bold"
+        android:letterSpacing="0.02"
         android:text="@string/save" />
 
     <com.google.android.material.button.MaterialButton
         android:id="@+id/qr_code"
         style="@style/Widget.MaterialComponents.Button.TextButton"
-        android:layout_width="40dp"
-        android:layout_height="40dp"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
         android:layout_marginEnd="4dp"
+        android:insetTop="0dp"
+        android:insetBottom="0dp"
+        android:padding="0dp"
+        app:iconPadding="0dp"
+        app:iconGravity="textStart"
+        app:iconSize="28dp"
+        app:iconTint="#9AA3B5"
+        app:rippleColor="#334DA3FF"
         app:icon="@drawable/ic_qrcode_black_36dp"
         app:layout_constraintBottom_toBottomOf="@+id/save"
         app:layout_constraintEnd_toEndOf="@+id/ground_truth_alt"

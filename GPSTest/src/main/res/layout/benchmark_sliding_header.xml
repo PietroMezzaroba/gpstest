@@ -5,8 +5,13 @@
     android:id="@+id/sliding_panel_header"
     android:layout_width="match_parent"
     android:layout_height="@dimen/ground_truth_sliding_header_height"
-    android:background="@drawable/sliding_panel_header_background"
+    android:background="#13151B"
     android:padding="5dp">
+
+    <!-- GPSTest Volo: intestazione del pannello di Precisione in palette Aviation OLED.
+         Il fondo arrotondato Surface1 con filetto Hairline lo imposta BenchmarkControllerImpl
+         (si appiattisce quando il pannello e' espanso); qui solo il colore di riserva.
+         Cifre sempre tabulari: gli errori cambiano a ogni fix e non devono "ballare". -->
 
     <TextView
         android:id="@+id/error"
@@ -20,7 +25,9 @@
         app:layout_constraintTop_toTopOf="parent"
         android:ellipsize="end"
         android:singleLine="true"
-        android:textColor="@android:color/white"
+        android:textColor="#F3F5F8"
+        android:fontFeatureSettings="tnum"
+        android:letterSpacing="-0.02"
         android:textSize="@dimen/ground_truth_sliding_header_error_text_size"
         android:textStyle="bold"
         tools:text="10.23" />
@@ -35,7 +42,7 @@
         app:layout_constraintStart_toEndOf="@id/error"
         app:layout_constraintBottom_toBottomOf="@id/error"
         android:textSize="@dimen/ground_truth_sliding_header_vert_text_size"
-        android:textColor="@android:color/white"
+        android:textColor="#646D80"
         android:text="@string/benchmark_header_error_divider"/>
 
     <TextView
@@ -49,7 +56,8 @@
         app:layout_constraintStart_toEndOf="@id/divider_left"
         android:ellipsize="end"
         android:singleLine="true"
-        android:textColor="@android:color/white"
+        android:textColor="#F3F5F8"
+        android:fontFeatureSettings="tnum"
         android:textSize="@dimen/ground_truth_sliding_header_vert_text_size"
         android:textStyle="bold"
         tools:text="10.65" />
@@ -58,19 +66,16 @@
         android:id="@+id/error_unit"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
-        android:layout_marginLeft="5sp"
-        android:layout_marginTop="28sp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        android:layout_marginStart="5dp"
+        android:layout_marginLeft="5dp"
+        app:layout_constraintBaseline_toBaselineOf="@id/vert_error"
         app:layout_constraintStart_toEndOf="@+id/vert_error"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.582"
         android:ellipsize="end"
         android:singleLine="true"
         android:text="@string/meters_abbreviation"
-        android:textColor="@color/header_text_faded_color"
+        android:textColor="#9AA3B5"
         android:textIsSelectable="false"
-        android:textSize="24sp"/>
+        android:textSize="16sp"/>
 
     <TextView
         android:id="@+id/error_label"
@@ -86,9 +91,12 @@
         android:ellipsize="end"
         android:singleLine="true"
         android:text="@string/horizontal_error_label"
-        android:textColor="@color/header_text_faded_color"
+        android:textColor="#9AA3B5"
+        android:fontFeatureSettings="tnum"
+        android:letterSpacing="0.08"
+        android:textStyle="bold"
         android:textIsSelectable="false"
-        android:textSize="14sp"/>
+        android:textSize="11sp"/>
 
     <View
         android:id="@+id/divider_middle"
@@ -98,7 +106,7 @@
         android:layout_marginBottom="@dimen/activity_vertical_margin"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
-        android:background="@color/header_text_faded_color"
+        android:background="#242936"
         android:visibility="invisible"/>
 
     <TextView
@@ -113,7 +121,9 @@
         app:layout_constraintTop_toTopOf="parent"
         android:ellipsize="end"
         android:singleLine="true"
-        android:textColor="@android:color/white"
+        android:textColor="#F3F5F8"
+        android:fontFeatureSettings="tnum"
+        android:letterSpacing="-0.02"
         android:textSize="@dimen/ground_truth_sliding_header_error_text_size"
         android:textStyle="bold"
         tools:text="10.82" />
@@ -128,7 +138,7 @@
         app:layout_constraintStart_toEndOf="@id/avg_error"
         app:layout_constraintBottom_toBottomOf="@id/avg_error"
         android:textSize="@dimen/ground_truth_sliding_header_vert_text_size"
-        android:textColor="@android:color/white"
+        android:textColor="#646D80"
         android:text="@string/benchmark_header_error_divider"/>
 
     <TextView
@@ -142,7 +152,8 @@
         app:layout_constraintStart_toEndOf="@id/divider_right"
         android:ellipsize="end"
         android:singleLine="true"
-        android:textColor="@android:color/white"
+        android:textColor="#F3F5F8"
+        android:fontFeatureSettings="tnum"
         android:textSize="@dimen/ground_truth_sliding_header_vert_text_size"
         android:textStyle="bold"
         tools:text="10.92" />
@@ -155,17 +166,14 @@
         android:layout_marginLeft="5sp"
         android:layout_marginEnd="5sp"
         android:layout_marginRight="5sp"
-        android:layout_marginTop="28sp"
-        app:layout_constraintBottom_toBottomOf="parent"
+        app:layout_constraintBaseline_toBaselineOf="@id/avg_vert_error"
         app:layout_constraintStart_toEndOf="@+id/avg_vert_error"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.582"
         android:ellipsize="end"
         android:singleLine="true"
         android:text="@string/meters_abbreviation"
-        android:textColor="@color/header_text_faded_color"
+        android:textColor="#9AA3B5"
         android:textIsSelectable="false"
-        android:textSize="24sp"/>
+        android:textSize="16sp"/>
 
     <TextView
         android:id="@+id/avg_error_label"
@@ -180,15 +188,20 @@
         app:layout_constraintTop_toTopOf="parent"
         android:ellipsize="end"
         android:singleLine="true"
-        android:textColor="@color/header_text_faded_color"
+        android:textColor="#9AA3B5"
+        android:fontFeatureSettings="tnum"
+        android:letterSpacing="0.08"
+        android:textStyle="bold"
         android:textIsSelectable="false"
-        android:textSize="14sp"/>
+        android:textSize="11sp"/>
 
     <ImageView
         android:id="@+id/drawer_handle"
-        android:layout_width="25dp"
-        android:layout_height="3dp"
+        android:layout_width="32dp"
+        android:layout_height="4dp"
         android:layout_marginTop="@dimen/ground_truth_sliding_header_handle_bottom_margin"
+        android:backgroundTint="#646D80"
+        android:importantForAccessibility="no"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintEnd_toEndOf="parent"

@@ -4,7 +4,11 @@
     android:id="@+id/sliding_panel_layout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:colorBackground">
+    android:background="#0A0B0E">
+
+    <!-- GPSTest Volo: grafici di errore orizzontale/verticale in palette Aviation OLED
+         (fondo BgDeep, card Surface1 con filetto Hairline, niente ombre). Colori esadecimali
+         diretti: il layout sta in src/main e compila anche nella variante google. -->
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -22,8 +26,11 @@
             android:layout_marginEnd="@dimen/status_margin"
             android:layout_marginTop="@dimen/status_margin"
             android:layout_marginBottom="@dimen/status_margin"
-            app:cardElevation="@dimen/ground_truth_sliding_panel_card_elevation"
-            app:cardCornerRadius="5dp">
+            app:cardElevation="0dp"
+            app:cardCornerRadius="16dp"
+            app:cardBackgroundColor="#13151B"
+            app:strokeColor="#242936"
+            app:strokeWidth="1dp">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
@@ -35,7 +42,11 @@
                     style="@style/TextAppearance.MaterialComponents.Headline6"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="8dp"
+                    android:textColor="#F3F5F8"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
                     android:text="@string/horizontal_error_title"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -48,6 +59,8 @@
                     app:layout_constraintBottom_toBottomOf="@id/error_chart"
                     app:layout_constraintEnd_toStartOf="@id/error_chart"
                     android:gravity="bottom"
+                    android:textColor="#9AA3B5"
+                    android:textSize="12sp"
                     android:text="@string/horizontal_error_label" />
 
                 <com.github.mikephil.charting.charts.LineChart
@@ -67,6 +80,8 @@
                     app:layout_constraintStart_toStartOf="@id/error_chart"
                     app:layout_constraintEnd_toEndOf="@id/error_chart"
                     app:layout_constraintTop_toBottomOf="@id/error_chart"
+                    android:textColor="#9AA3B5"
+                    android:textSize="12sp"
                     android:text="@string/fix_number" />
 
             </androidx.constraintlayout.widget.ConstraintLayout>
@@ -82,8 +97,11 @@
             android:layout_marginEnd="@dimen/status_margin"
             android:layout_marginTop="@dimen/status_margin"
             android:layout_marginBottom="@dimen/status_margin"
-            app:cardElevation="@dimen/ground_truth_sliding_panel_card_elevation"
-            app:cardCornerRadius="5dp">
+            app:cardElevation="0dp"
+            app:cardCornerRadius="16dp"
+            app:cardBackgroundColor="#13151B"
+            app:strokeColor="#242936"
+            app:strokeWidth="1dp">
 
             <androidx.constraintlayout.widget.ConstraintLayout
                 android:layout_width="match_parent"
@@ -95,7 +113,11 @@
                     style="@style/TextAppearance.MaterialComponents.Headline6"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="5dp"
+                    android:layout_marginTop="2dp"
+                    android:layout_marginBottom="8dp"
+                    android:textColor="#F3F5F8"
+                    android:textSize="16sp"
+                    android:textStyle="bold"
                     android:text="@string/vertical_error_title"
                     app:layout_constraintStart_toStartOf="parent"
                     app:layout_constraintTop_toTopOf="parent" />
@@ -108,6 +130,8 @@
                     app:layout_constraintBottom_toBottomOf="@id/vert_error_chart"
                     app:layout_constraintEnd_toStartOf="@id/vert_error_chart"
                     android:gravity="bottom"
+                    android:textColor="#9AA3B5"
+                    android:textSize="12sp"
                     android:text="@string/horizontal_error_label" />
 
                 <com.github.mikephil.charting.charts.LineChart
@@ -127,6 +151,8 @@
                     app:layout_constraintStart_toStartOf="@id/vert_error_chart"
                     app:layout_constraintEnd_toEndOf="@id/vert_error_chart"
                     app:layout_constraintTop_toBottomOf="@id/vert_error_chart"
+                    android:textColor="#9AA3B5"
+                    android:textSize="12sp"
                     android:text="@string/fix_number" />
             </androidx.constraintlayout.widget.ConstraintLayout>
         </com.google.android.material.card.MaterialCardView>
