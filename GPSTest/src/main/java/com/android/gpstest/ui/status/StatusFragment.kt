@@ -16,6 +16,7 @@
  */
 package com.android.gpstest.ui.status
 
+import android.os.Build
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -27,12 +28,9 @@ import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.fragment.app.Fragment
 import androidx.fragment.app.activityViewModels
-import com.android.gpstest.Application.Companion.app
-import com.android.gpstest.Application.Companion.prefs
 import com.android.gpstest.R
 import com.android.gpstest.library.data.OsnmaRepository
 import com.android.gpstest.library.ui.SignalInfoViewModel
-import com.android.gpstest.library.util.PreferenceUtil.darkTheme
 import com.android.gpstest.ui.theme.AppTheme
 import com.android.gpstest.util.UIUtils.showSortByDialog
 import dagger.hilt.android.AndroidEntryPoint
@@ -52,11 +50,12 @@ class StatusFragment : Fragment() {
         return ComposeView(requireContext()).apply {
             // Dispose the Composition when the view's LifecycleOwner is destroyed
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            // I colori semantici (verde/ambra/rosso per C/N0 e stati OSNMA) devono restare come
+            // disegnati: niente inversione "Rendi scure più app" del sistema
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) isForceDarkAllowed = false
             setContent {
-                AppTheme(
-                    // TODO - add "system dark setting" as an option in preferences - Issue #277
-                    darkTheme = darkTheme(app, prefs)
-                ) {
+                // La schermata Stato usa sempre la palette scura Aviation OLED, come Volo
+                AppTheme(darkTheme = true) {
                     StatusScreen(viewModel = viewModel, osnmaState = osnmaRepository.state)
                 }
             }

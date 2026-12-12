@@ -27,7 +27,6 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -37,10 +36,8 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.Card
 import androidx.compose.material.CircularProgressIndicator
 import androidx.compose.material.Icon
-import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -63,6 +60,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.coerceIn
@@ -90,21 +88,27 @@ import com.android.gpstest.library.osnma.OsnmaWarning
 import com.android.gpstest.library.osnma.SatelliteAuthStatus
 import com.android.gpstest.library.osnma.SubframePageView
 import com.android.gpstest.library.osnma.TimeSync
+import com.android.gpstest.ui.theme.CockpitTokens
+import com.android.gpstest.ui.theme.HairlineDivider
+import com.android.gpstest.ui.theme.MicroLabel
+import com.android.gpstest.ui.theme.StatusChip
+import com.android.gpstest.ui.theme.SurfacePanel
 import kotlin.math.ceil
 import kotlin.math.roundToInt
 
-// Chip backgrounds (white text on top)
-private val Green = Color(0xFF2E7D32)
-private val Amber = Color(0xFFB26A00)
+// Tinte semantiche Aviation OLED (la schermata Stato e' sempre scura)
+private val Green = CockpitTokens.AccentEmerald
+private val Amber = CockpitTokens.AccentAmber
 
-/** Green for text, readable on light and dark cards */
-private val greenText: Color
-    @Composable get() = if (MaterialTheme.colors.isLight) Green else Color(0xFF81C784)
+/** Verde per i testi */
+private val greenText: Color = CockpitTokens.AccentEmerald
 
-/** Amber for text, readable on light and dark cards */
-private val amberText: Color
-    @Composable get() = if (MaterialTheme.colors.isLight) Amber else Color(0xFFFFB74D)
-private val Gray = Color(0xFF757575)
+/** Ambra per i testi */
+private val amberText: Color = CockpitTokens.AccentAmber
+private val Gray = CockpitTokens.InkSecondary
+
+/** Rosso per errori e allarmi (al posto di MaterialTheme.colors.error) */
+private val errorRed: Color = CockpitTokens.AccentCrimson
 
 /**
  * Shows the state of Galileo OSNMA (Open Service Navigation Message Authentication): whether
@@ -113,7 +117,7 @@ private val Gray = Color(0xFF757575)
  * details. Hidden on devices that have never delivered Galileo I/NAV pages.
  */
 @Composable
-fun OsnmaCard(state: OsnmaUiState) {
+fun OsnmaCard(state: OsnmaUiState, modifier: Modifier = Modifier) {
     // Only show the card on devices that provide (or have provided) Galileo I/NAV messages, or
     // that say they provide navigation messages (Android 12 and up)
     val context = LocalContext.current
@@ -129,20 +133,20 @@ fun OsnmaCard(state: OsnmaUiState) {
     var expanded by remember { mutableStateOf(osnmaCardExpanded) }
     val status = state.status
 
-    Card(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(5.dp)
+    // Pannello Aviation OLED toccabile: il ripple resta dentro gli angoli arrotondati
+    SurfacePanel(
+        modifier = modifier
+            .clip(CockpitTokens.PanelShape)
             .clickable {
                 expanded = !expanded
                 osnmaCardExpanded = expanded
-            },
-        elevation = 2.dp
+            }
     ) {
-        Column(modifier = Modifier.padding(start = 12.dp, end = 12.dp, top = 8.dp, bottom = 8.dp)) {
+        Column {
             val cardState = state.cardState
             Header(state, cardState, expanded)
             if (expanded) {
+                SectionDivider(top = 14.dp)
                 val description = phaseDescription(state)
                 val inProgress = cardState.main == OsnmaMainState.IN_PROGRESS
                 Text(
@@ -153,7 +157,9 @@ fun OsnmaCard(state: OsnmaUiState) {
                         description
                     },
                     fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 4.dp, bottom = 2.dp)
+                    lineHeight = 18.sp,
+                    color = CockpitTokens.InkPrimary,
+                    modifier = Modifier.padding(bottom = 4.dp)
                 )
                 if (state.clockOffsetTooLarge) {
                     val slowMac = state.timeSync == TimeSync.SLOW_MAC_ONLY
@@ -167,18 +173,21 @@ fun OsnmaCard(state: OsnmaUiState) {
                             state.clockOffsetSeconds ?: 0L
                         ),
                         fontSize = 13.sp,
-                        color = if (slowMac) amberText else MaterialTheme.colors.error,
-                        modifier = Modifier.padding(bottom = 2.dp)
+                        lineHeight = 18.sp,
+                        color = if (slowMac) amberText else errorRed,
+                        modifier = Modifier.padding(bottom = 4.dp)
                     )
                 }
                 if (state.poorReception) {
                     Text(
                         text = receptionHint(state),
                         fontSize = 13.sp,
+                        lineHeight = 18.sp,
                         color = amberText,
-                        modifier = Modifier.padding(bottom = 2.dp)
+                        modifier = Modifier.padding(bottom = 4.dp)
                     )
                 }
+                SectionDivider()
                 Details(status, cardState.main, state.estimate)
                 Expanded(state)
             }
@@ -197,28 +206,18 @@ private var osnmaCardExpanded = false
 @Composable
 private fun Header(state: OsnmaUiState, cardState: OsnmaCardState, expanded: Boolean) {
     val status = state.status
+    // Riga 1: titolo, tempo atteso con indicatore di avanzamento, freccia apri/chiudi
     Row(verticalAlignment = Alignment.CenterVertically) {
-        // Title and chips on one line; chips that don't fit continue on the next line
-        ChipFlow(modifier = Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.osnma_title),
-                fontWeight = FontWeight.Bold,
-                fontSize = 13.sp,
-                maxLines = 1
-            )
-            MainStateChip(cardState.main)
-            cardState.warnings.forEach { WarningChip(it) }
-        }
-        val authenticated = status?.authenticatedSatellites?.size ?: 0
-        val failed = status?.recentFailures()?.size ?: 0
-        if (authenticated > 0) SatelliteCount(OsnmaMark.AUTHENTICATED, authenticated)
-        if (failed > 0) SatelliteCount(OsnmaMark.FAILED, failed)
+        MicroLabel(stringResource(R.string.osnma_title).uppercase(), Modifier.weight(1f))
         if (cardState.main == OsnmaMainState.IN_PROGRESS && !state.pagesStalled) {
             // The expected time in short, e.g. "~3 min"; the Expected row has the details
             state.estimate?.seconds?.let {
                 Text(
                     text = shortEstimate(it),
                     fontSize = 12.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = amberText,
+                    style = CockpitTokens.TabularStyle,
                     maxLines = 1,
                     modifier = Modifier.padding(start = 8.dp)
                 )
@@ -227,8 +226,9 @@ private fun Header(state: OsnmaUiState, cardState: OsnmaCardState, expanded: Boo
             CircularProgressIndicator(
                 modifier = Modifier
                     .padding(start = 8.dp)
-                    .size(16.dp)
+                    .size(14.dp)
                     .semantics { contentDescription = progressDescription },
+                color = amberText,
                 strokeWidth = 2.dp
             )
         }
@@ -237,11 +237,28 @@ private fun Header(state: OsnmaUiState, cardState: OsnmaCardState, expanded: Boo
             contentDescription = stringResource(
                 if (expanded) R.string.osnma_collapse else R.string.osnma_expand
             ),
+            tint = CockpitTokens.InkSecondary,
             modifier = Modifier
-                .padding(start = 4.dp)
-                .size(24.dp)
+                .padding(start = 6.dp)
+                .size(22.dp)
                 .rotate(if (expanded) 180f else 0f)
         )
+    }
+    Spacer(Modifier.height(8.dp))
+    // Riga 2: stato principale grande e colorato, a destra i satelliti autenticati / falliti
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        MainStateLabel(cardState.main, Modifier.weight(1f))
+        val authenticated = status?.authenticatedSatellites?.size ?: 0
+        val failed = status?.recentFailures()?.size ?: 0
+        if (authenticated > 0) SatelliteCount(OsnmaMark.AUTHENTICATED, authenticated)
+        if (failed > 0) SatelliteCount(OsnmaMark.FAILED, failed)
+    }
+    // Riga 3: chip di avviso, a capo se non stanno su una riga
+    if (cardState.warnings.isNotEmpty()) {
+        Spacer(Modifier.height(10.dp))
+        ChipFlow {
+            cardState.warnings.forEach { WarningChip(it) }
+        }
     }
 }
 
@@ -291,46 +308,70 @@ private fun SatelliteCount(mark: OsnmaMark, count: Int) {
         },
         count
     )
+    val color = if (mark == OsnmaMark.AUTHENTICATED) greenText else errorRed
     Row(
         verticalAlignment = Alignment.CenterVertically,
         modifier = Modifier
-            .padding(start = 8.dp)
+            .padding(start = 12.dp)
             .semantics(mergeDescendants = true) { contentDescription = description }
     ) {
-        OsnmaMarkIcon(mark)
+        OsnmaMarkIcon(mark, size = 18.dp)
         Text(
             text = count.toString(),
-            fontSize = 13.sp,
+            fontSize = 22.sp,
+            fontWeight = FontWeight.Bold,
+            color = color,
+            style = CockpitTokens.TabularStyle,
             maxLines = 1,
-            modifier = Modifier.padding(start = 2.dp)
+            modifier = Modifier.padding(start = 5.dp)
         )
     }
 }
 
-/** The main state chip (see [OsnmaMainState]) */
+/**
+ * The main state (see [OsnmaMainState]): a status dot and the state in large colored type, so
+ * it reads at a glance
+ */
 @Composable
-private fun MainStateChip(main: OsnmaMainState) {
+private fun MainStateLabel(main: OsnmaMainState, modifier: Modifier = Modifier) {
     val (color, textId) = when (main) {
         OsnmaMainState.NO_DATA -> Pair(Gray, R.string.osnma_chip_no_data)
         OsnmaMainState.IN_PROGRESS -> Pair(Amber, R.string.osnma_chip_waiting)
         OsnmaMainState.AUTHENTICATED -> Pair(Green, R.string.osnma_chip_authenticated)
-        OsnmaMainState.DONT_USE -> Pair(MaterialTheme.colors.error, R.string.osnma_chip_dont_use)
-        OsnmaMainState.ALERT -> Pair(MaterialTheme.colors.error, R.string.osnma_chip_alert)
+        OsnmaMainState.DONT_USE -> Pair(errorRed, R.string.osnma_chip_dont_use)
+        OsnmaMainState.ALERT -> Pair(errorRed, R.string.osnma_chip_alert)
         OsnmaMainState.TIME_NOT_VERIFIED ->
-            Pair(MaterialTheme.colors.error, R.string.osnma_chip_time)
+            Pair(errorRed, R.string.osnma_chip_time)
     }
-    Chip(stringResource(textId), color)
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        Box(
+            Modifier
+                .size(9.dp)
+                .clip(CircleShape)
+                .background(color)
+        )
+        Text(
+            text = stringResource(textId),
+            fontSize = 18.sp,
+            fontWeight = FontWeight.Bold,
+            letterSpacing = 0.3.sp,
+            color = color,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(start = 9.dp)
+        )
+    }
 }
 
-/** The chip of a warning (see [OsnmaWarning]), shown next to the main state chip */
+/** The chip of a warning (see [OsnmaWarning]), shown below the main state */
 @Composable
 private fun WarningChip(warning: OsnmaWarning) {
     val (color, textId) = when (warning) {
-        OsnmaWarning.FAILED_TAGS -> Pair(MaterialTheme.colors.error, R.string.osnma_chip_failures)
+        OsnmaWarning.FAILED_TAGS -> Pair(errorRed, R.string.osnma_chip_failures)
         OsnmaWarning.POOR_RECEPTION -> Pair(Amber, R.string.osnma_chip_poor_reception)
         OsnmaWarning.SLOW_MAC_ONLY -> Pair(Amber, R.string.osnma_chip_slow_mac)
     }
-    Chip(stringResource(textId), color)
+    StatusChip(stringResource(textId), color)
 }
 
 /**
@@ -377,19 +418,10 @@ private fun ChipFlow(modifier: Modifier = Modifier, content: @Composable () -> U
     }
 }
 
-/** A small rounded label with white bold text on [color] */
+/** Filetto tra le sezioni della card espansa */
 @Composable
-private fun Chip(text: String, color: Color) {
-    Text(
-        text = text,
-        color = Color.White,
-        fontSize = 11.sp,
-        fontWeight = FontWeight.Bold,
-        modifier = Modifier
-            .clip(RoundedCornerShape(4.dp))
-            .background(color)
-            .padding(start = 6.dp, end = 6.dp, top = 1.dp, bottom = 1.dp)
-    )
+private fun SectionDivider(top: Dp = 10.dp, bottom: Dp = 10.dp) {
+    HairlineDivider(Modifier.padding(top = top, bottom = bottom))
 }
 
 /** One sentence explaining the current state, shown at the top of the expanded card */
@@ -451,10 +483,12 @@ private fun Details(status: OsnmaStatus?, main: OsnmaMainState, estimate: OsnmaE
                 NmaStatus.DONT_USE -> stringResource(R.string.osnma_nmas_dont_use)
                 NmaStatus.RESERVED -> stringResource(R.string.osnma_nmas_reserved)
             }
-            nmas + if (status.nmaHeaderAuthenticated) " ✓" else ""
+            nmas
         } else {
             stringResource(R.string.osnma_value_unknown)
-        }
+        },
+        // Intestazione NMA autenticata: sigillo verde dopo il valore (prima era " ✓")
+        verified = header != null && status.nmaHeaderAuthenticated
     )
 
     val key = status?.publicKey
@@ -523,7 +557,7 @@ private fun Details(status: OsnmaStatus?, main: OsnmaMainState, estimate: OsnmaE
         DetailRow(
             R.string.osnma_label_failed,
             failed.joinToString(" ") { "E%02d (%d)".format(it.svn, it.tagsFailed) },
-            color = MaterialTheme.colors.error
+            color = errorRed
         )
     } else {
         DetailRow(R.string.osnma_label_failed, stringResource(R.string.osnma_value_none))
@@ -540,7 +574,8 @@ private fun Expanded(state: OsnmaUiState) {
     val status = state.status
     val s = status?.statistics ?: OsnmaStatistics()
     val unknown = stringResource(R.string.osnma_value_unknown)
-    Column(modifier = Modifier.padding(top = 6.dp)) {
+    Column {
+        SectionDivider()
         DetailRow(
             R.string.osnma_label_tags,
             stringResource(
@@ -602,7 +637,9 @@ private fun Expanded(state: OsnmaUiState) {
                 unknown
             }
         )
+        SectionDivider()
         PageGrid(status?.pages)
+        SectionDivider()
         DetailRow(R.string.osnma_label_gst, status?.gst?.let { formatGst(it) } ?: unknown)
         val timing = stringResource(
             when {
@@ -637,20 +674,25 @@ private fun Expanded(state: OsnmaUiState) {
         if (state.trustingPlatformParity) {
             SmallText(stringResource(R.string.osnma_trusting_parity), FontStyle.Italic)
         }
-        status?.events?.takeLast(MAX_EVENTS_SHOWN)?.reversed()?.forEach { e ->
+        val events = status?.events?.takeLast(MAX_EVENTS_SHOWN)?.reversed()
+        if (!events.isNullOrEmpty()) SectionDivider()
+        events?.forEach { e ->
             val color = when (e.type) {
-                OsnmaEvent.Type.ERROR -> MaterialTheme.colors.error
+                OsnmaEvent.Type.ERROR -> errorRed
                 OsnmaEvent.Type.WARNING -> amberText
                 OsnmaEvent.Type.SUCCESS -> greenText
-                OsnmaEvent.Type.INFO -> MaterialTheme.colors.onSurface
+                OsnmaEvent.Type.INFO -> CockpitTokens.InkSecondary
             }
             Text(
                 text = "${formatGst(e.gst)}  ${e.message}",
                 fontSize = 11.sp,
+                lineHeight = 15.sp,
                 color = color,
-                modifier = Modifier.padding(top = 2.dp)
+                style = CockpitTokens.TabularStyle,
+                modifier = Modifier.padding(top = 3.dp)
             )
         }
+        SectionDivider(bottom = 0.dp)
         SmallText(stringResource(R.string.osnma_explanation), FontStyle.Italic)
     }
 }
@@ -680,17 +722,43 @@ private fun receptionHint(state: OsnmaUiState): String {
     return cause + " " + stringResource(R.string.osnma_reception_advice)
 }
 
-/** A row of the card: bold [label] on the left, [value] on the right */
+/**
+ * A row of the card: [label] on the left in secondary ink, [value] on the right with tabular
+ * digits; [verified] adds a green OSNMA seal after the value
+ */
 @Composable
-private fun DetailRow(@StringRes label: Int, value: String, color: Color = Color.Unspecified) {
-    Row(modifier = Modifier.padding(top = 2.dp)) {
+private fun DetailRow(
+    @StringRes label: Int,
+    value: String,
+    color: Color = CockpitTokens.InkPrimary,
+    verified: Boolean = false,
+) {
+    Row(modifier = Modifier.padding(vertical = 3.dp)) {
         Text(
             text = stringResource(label),
-            fontWeight = FontWeight.Bold,
-            fontSize = 13.sp,
-            modifier = Modifier.defaultMinSize(minWidth = 110.dp)
+            fontSize = 12.sp,
+            lineHeight = 17.sp,
+            color = CockpitTokens.InkSecondary,
+            modifier = Modifier
+                .alignByBaseline()
+                .width(VALUE_START)
+                .padding(end = 10.dp)
         )
-        Text(text = value, fontSize = 13.sp, color = color)
+        Text(
+            text = value,
+            fontSize = 13.sp,
+            lineHeight = 17.sp,
+            fontWeight = FontWeight.Medium,
+            color = color,
+            style = CockpitTokens.TabularStyle,
+            modifier = Modifier
+                .alignByBaseline()
+                .weight(1f, fill = false)
+        )
+        if (verified) {
+            Spacer(Modifier.width(5.dp))
+            OsnmaMarkIcon(OsnmaMark.AUTHENTICATED, size = 15.dp)
+        }
     }
 }
 
@@ -711,18 +779,14 @@ private fun authenticatedText(
     return String.format(format, name, list)
 }
 
-// Colors of the root key bar and the page grid
-private val partGreen: Color
-    @Composable get() = if (MaterialTheme.colors.isLight) Color(0xFF2E7D32) else Color(0xFF43A047)
-private val pageReceived: Color
-    @Composable get() = if (MaterialTheme.colors.isLight) Color(0xFF3F51B5) else Color(0xFF7986CB)
-private val pageMissing: Color
-    @Composable get() = if (MaterialTheme.colors.isLight) Color(0xFFD32F2F) else Color(0xFFE57373)
-private val placeholder: Color
-    @Composable get() = MaterialTheme.colors.onSurface.copy(alpha = 0.15f)
+// Colors of the root key bar and the page grid (palette Aviation OLED)
+private val partGreen: Color = CockpitTokens.AccentEmerald
+private val pageReceived: Color = CockpitTokens.AccentSky
+private val pageMissing: Color = CockpitTokens.AccentCrimson
+private val placeholder: Color = CockpitTokens.Hairline
 
 /** Where the values start in a [DetailRow], for content below the value */
-private val VALUE_START = 110.dp
+private val VALUE_START = 112.dp
 
 /**
  * The TESLA root key, always shown: where it came from, or how many of its parts have been
@@ -786,7 +850,9 @@ private fun RootKeyRow(status: OsnmaStatus?) {
                 Text(
                     text = (i + 1).toString(),
                     fontSize = 9.sp,
-                    color = if (fill >= 0.5f) Color.White else MaterialTheme.colors.onSurface,
+                    color = if (fill >= 0.5f) CockpitTokens.BgDeep else CockpitTokens.InkSecondary,
+                    fontWeight = FontWeight.SemiBold,
+                    style = CockpitTokens.TabularStyle,
                     modifier = Modifier.align(Alignment.Center)
                 )
             }
@@ -822,7 +888,9 @@ private fun PageGrid(view: SubframePageView?) = BoxWithConstraints(Modifier.fill
                     PAGES_PER_SUBFRAME
                 )
             },
-            fontSize = 11.sp
+            fontSize = 11.sp,
+            color = CockpitTokens.InkSecondary,
+            style = CockpitTokens.TabularStyle
         )
         view?.satellites?.forEach { sat ->
             val due = (view.currentPage + 1 - sat.trackedFrom).coerceAtLeast(0)
@@ -835,7 +903,13 @@ private fun PageGrid(view: SubframePageView?) = BoxWithConstraints(Modifier.fill
                     .padding(top = 2.dp)
                     .clearAndSetSemantics { contentDescription = description }
             ) {
-                Text(text = name, fontSize = 11.sp, modifier = Modifier.width(GRID_NAME_WIDTH))
+                Text(
+                    text = name,
+                    fontSize = 11.sp,
+                    color = CockpitTokens.InkPrimary,
+                    style = CockpitTokens.TabularStyle,
+                    modifier = Modifier.width(GRID_NAME_WIDTH)
+                )
                 Row(horizontalArrangement = Arrangement.spacedBy(PAGE_GAP)) {
                     for (page in 0 until PAGES_PER_SUBFRAME) {
                         PageCell(
@@ -853,12 +927,14 @@ private fun PageGrid(view: SubframePageView?) = BoxWithConstraints(Modifier.fill
                 Text(
                     text = "$received/$due",
                     fontSize = 11.sp,
+                    color = CockpitTokens.InkSecondary,
+                    style = CockpitTokens.TabularStyle,
                     modifier = Modifier.padding(start = 6.dp)
                 )
             }
         }
         // Always the full legend, so the card keeps its layout
-        ChipFlow(modifier = Modifier.padding(top = 2.dp)) {
+        ChipFlow(modifier = Modifier.padding(top = 6.dp)) {
             LegendItem(PageState.RECEIVED, R.string.osnma_pages_legend_received)
             LegendItem(PageState.MISSING, R.string.osnma_pages_legend_missing)
             LegendItem(PageState.UNUSABLE, R.string.osnma_pages_legend_unusable)
@@ -898,7 +974,7 @@ private fun PageCell(state: PageState, size: Dp = PAGE_CELL) {
                 Modifier
                     .size(3.dp)
                     .clip(CircleShape)
-                    .background(Gray)
+                    .background(CockpitTokens.InkDim)
             )
         }
     }
@@ -911,7 +987,8 @@ private fun LegendItem(state: PageState, @StringRes label: Int) {
         Text(
             text = stringResource(label),
             fontSize = 10.sp,
-            modifier = Modifier.padding(start = 3.dp)
+            color = CockpitTokens.InkSecondary,
+            modifier = Modifier.padding(start = 4.dp)
         )
     }
 }
@@ -922,8 +999,10 @@ private fun SmallText(text: String, fontStyle: FontStyle = FontStyle.Normal) {
     Text(
         text = text,
         fontSize = 11.sp,
+        lineHeight = 15.sp,
         fontStyle = fontStyle,
-        modifier = Modifier.padding(top = 6.dp)
+        color = CockpitTokens.InkSecondary,
+        modifier = Modifier.padding(top = 8.dp)
     )
 }
 
