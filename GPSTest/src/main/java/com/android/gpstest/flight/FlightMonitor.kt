@@ -133,6 +133,7 @@ object FlightMonitor {
         val spoof: SpoofState = SpoofState(),
         val flight: FlightStats = FlightStats(),
         val pressureHpa: Float? = null,
+        val hasBarometer: Boolean = true,
         val cabinAltFt: Float? = null,
         val cabinVsFpm: Float? = null,
         /** Cabin minus outside pressure (outside from GNSS altitude, standard atmosphere), psi */
@@ -254,6 +255,7 @@ object FlightMonitor {
         if (sensorManager == null) {
             val sm = context.getSystemService(Context.SENSOR_SERVICE) as? SensorManager
             val baro = sm?.getDefaultSensor(Sensor.TYPE_PRESSURE)
+            _state.value = _state.value.copy(hasBarometer = baro != null)
             if (sm != null && baro != null) {
                 sm.registerListener(pressureListener, baro, SensorManager.SENSOR_DELAY_NORMAL)
                 sensorManager = sm
