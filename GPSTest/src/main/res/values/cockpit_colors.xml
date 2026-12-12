@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Palette Aviation OLED per le schermate XML (Impostazioni, Guida, dialog Condividi).
+         Stessi valori di com.android.gpstest.ui.theme.CockpitTokens (Compose). -->
+    <color name="cockpit_bg_deep">#0A0B0E</color>
+    <color name="cockpit_bar">#0E1015</color>
+    <color name="cockpit_surface1">#13151B</color>
+    <color name="cockpit_surface2">#1B1F29</color>
+    <color name="cockpit_hairline">#242936</color>
+    <color name="cockpit_ink_primary">#F3F5F8</color>
+    <color name="cockpit_ink_secondary">#9AA3B5</color>
+    <color name="cockpit_ink_dim">#646D80</color>
+    <color name="cockpit_accent_sky">#4DA3FF</color>
+    <!-- AccentSky al 16 % (fondo) e al 55 % (bordo), come StatusChip -->
+    <color name="cockpit_accent_sky_16">#294DA3FF</color>
+    <color name="cockpit_accent_sky_55">#8C4DA3FF</color>
+</resources>

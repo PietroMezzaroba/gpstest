@@ -9,10 +9,16 @@
     android:layout_marginStart="24dp"
     android:layout_marginEnd="24dp">
 
+    <!-- Schede in palette OLED: fondo trasparente sul pannello, attiva AccentSky -->
     <com.google.android.material.tabs.TabLayout
         android:id="@+id/share_tab_layout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
+        android:background="@android:color/transparent"
+        app:tabIndicatorColor="@color/cockpit_accent_sky"
+        app:tabIndicatorFullWidth="false"
+        app:tabTextColor="@color/cockpit_tab_content"
+        app:tabIconTint="@color/cockpit_tab_content"
         app:layout_constraintTop_toTopOf="parent"
         app:layout_constraintEnd_toEndOf="parent"
         app:layout_constraintStart_toStartOf="parent"

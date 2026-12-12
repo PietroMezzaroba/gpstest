@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- GPSTest Volo: il tema scuro (Impostazioni, Guida, dialog e fondo dell'activity principale)
+         passa dal grigio Material #121212 alla palette Aviation OLED. Questi stili sostituiscono
+         quelli omonimi del modulo library solo nella build di Pietro, senza toccare il codice:
+         MainActivity, HelpActivity e Preferences continuano a chiamare setTheme() come prima. -->
+    <!-- AppTheme.Dark.NoActionBar (fondo OLED, testi, filetti) sta in values-v21: il modulo
+         library la ridefinisce in values-v21, che altrimenti vincerebbe su questa cartella. -->
+
+    <!-- Dialog AppCompat (Condividi, Informazioni, conferme): pannello Surface1 con filetto -->
+    <style name="AppTheme.Dark.AlertDialog" parent="ThemeOverlay.MaterialComponents.Dialog.Alert">
+        <item name="colorPrimary">@color/colorPrimaryLight</item>
+        <item name="colorSurface">@color/cockpit_surface1</item>
+        <item name="colorSecondary">@color/cockpit_accent_sky</item>
+        <item name="android:colorBackgroundFloating">@color/cockpit_surface1</item>
+        <item name="android:windowBackground">@drawable/cockpit_dialog_background</item>
+        <item name="android:textColorPrimary">@color/cockpit_text_primary</item>
+        <item name="android:textColorSecondary">@color/cockpit_text_secondary</item>
+    </style>
+
+    <style name="AppTheme.Dark.MaterialAlertDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="colorPrimary">@color/colorPrimaryLight</item>
+        <item name="colorSurface">@color/cockpit_surface1</item>
+        <item name="android:textColorPrimary">@color/cockpit_text_primary</item>
+        <item name="android:textColorSecondary">@color/cockpit_text_secondary</item>
+    </style>
+
+    <!-- Dialog framework (android.preference) delle Impostazioni -->
+    <style name="AppTheme.Dark.FrameworkAlertDialog" parent="@android:style/Theme.Material.Dialog.Alert">
+        <item name="android:windowBackground">@drawable/cockpit_dialog_background</item>
+        <item name="android:colorBackground">@color/cockpit_surface1</item>
+        <item name="android:colorAccent">@color/cockpit_accent_sky</item>
+        <item name="android:textColorPrimary">@color/cockpit_text_primary</item>
+        <item name="android:textColorSecondary">@color/cockpit_text_secondary</item>
+    </style>
+</resources>

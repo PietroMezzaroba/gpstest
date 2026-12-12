@@ -9,7 +9,11 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:theme="@style/AppTheme.AppBarOverlay"
+        android:background="?attr/colorPrimary"
+        app:elevation="0dp"
         android:fitsSystemWindows="true">
+        <!-- Barra piatta come in activity_main: senza fondo esplicito la striscia sotto la
+             status bar prende colorSurface con overlay di elevazione (grigio) -->
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/action_bar"

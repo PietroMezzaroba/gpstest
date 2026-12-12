@@ -56,6 +56,10 @@
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_decimal_degrees"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
+                app:chipBackgroundColor="@color/cockpit_chip_bg"
+                app:chipStrokeColor="@color/cockpit_chip_stroke"
+                app:chipStrokeWidth="1dp"
+                android:textColor="@color/cockpit_chip_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Decimal degrees" />
@@ -63,6 +67,10 @@
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_dms"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
+                app:chipBackgroundColor="@color/cockpit_chip_bg"
+                app:chipStrokeColor="@color/cockpit_chip_stroke"
+                app:chipStrokeWidth="1dp"
+                android:textColor="@color/cockpit_chip_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="DMS" />
@@ -70,6 +78,10 @@
             <com.google.android.material.chip.Chip
                 android:id="@+id/chip_degrees_decimal_minutes"
                 style="@style/Widget.MaterialComponents.Chip.Choice"
+                app:chipBackgroundColor="@color/cockpit_chip_bg"
+                app:chipStrokeColor="@color/cockpit_chip_stroke"
+                app:chipStrokeWidth="1dp"
+                android:textColor="@color/cockpit_chip_text"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:text="Degrees Decimal Minutes" />

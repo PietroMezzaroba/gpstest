@@ -13,7 +13,11 @@
         android:layout_height="wrap_content"
         android:layout_width="match_parent"
         android:theme="@style/AppTheme.AppBarOverlay"
+        android:background="?attr/colorPrimary"
+        app:elevation="0dp"
         android:fitsSystemWindows="true">
+        <!-- Barra piatta come in activity_main: senza fondo esplicito la striscia sotto la
+             status bar prende colorSurface con overlay di elevazione (grigio) -->
 
         <androidx.appcompat.widget.Toolbar
             android:id="@+id/toolbar"
@@ -39,17 +43,22 @@
             android:layout_height="wrap_content"
             android:orientation="vertical">
 
+            <!-- Versione e hardware in secondo piano, testo della guida con interlinea piu'
+                 ariosa: e' un blocco lungo, letto spesso in cabina con poca luce -->
             <TextView
                 android:id="@+id/app_version"
                 style="?android:attr/textAppearance"
                 android:layout_width="wrap_content"
-                android:layout_height="wrap_content"/>
+                android:layout_height="wrap_content"
+                android:textColor="?android:attr/textColorSecondary"
+                android:lineSpacingMultiplier="1.1"/>
 
             <TextView
                 android:id="@+id/help_text"
                 style="?android:attr/textAppearance"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:lineSpacingMultiplier="1.2"
                 android:autoLink="web"/>
         </LinearLayout>
     </ScrollView>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Filetto Hairline da 1 dp fra le righe delle liste (Impostazioni) -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android" android:shape="rectangle">
+    <solid android:color="@color/cockpit_hairline" />
+    <size android:height="1dp" />
+</shape>

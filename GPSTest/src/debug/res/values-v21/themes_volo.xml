@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- GPSTest Volo: tema scuro delle activity (MainActivity, Guida, Impostazioni) in palette
+         Aviation OLED invece del grigio Material #121212. Sostituisce lo stile omonimo di
+         library/src/main/res/values-v21 solo nella build di Pietro (minSdk 24, quindi vale sempre). -->
+    <style name="AppTheme.Dark.NoActionBar">
+        <item name="windowActionBar">false</item>
+        <item name="windowNoTitle">true</item>
+        <item name="android:windowDrawsSystemBarBackgrounds">true</item>
+        <item name="android:windowBackground">@color/cockpit_bg_deep</item>
+        <item name="android:colorBackground">@color/cockpit_bg_deep</item>
+        <item name="android:textColorPrimary">@color/cockpit_text_primary</item>
+        <item name="android:textColorSecondary">@color/cockpit_text_secondary</item>
+        <item name="android:textColorLink">@color/cockpit_accent_sky</item>
+        <item name="android:listDivider">@drawable/cockpit_list_divider</item>
+        <item name="colorSecondary">@color/cockpit_accent_sky</item>
+        <!-- Dialog di sistema delle Impostazioni (EditTextPreference, ListPreference) -->
+        <item name="android:alertDialogTheme">@style/AppTheme.Dark.FrameworkAlertDialog</item>
+    </style>
+</resources>

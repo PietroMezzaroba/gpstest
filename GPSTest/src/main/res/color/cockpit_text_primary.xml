@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Testo primario OLED: le voci disabilitate restano riconoscibili come tali -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_enabled="false" android:color="@color/cockpit_ink_dim" />
+    <item android:color="@color/cockpit_ink_primary" />
+</selector>
