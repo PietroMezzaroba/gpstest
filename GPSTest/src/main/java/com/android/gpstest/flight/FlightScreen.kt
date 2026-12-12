@@ -74,7 +74,6 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.graphics.toArgb
-import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -82,6 +81,27 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.android.gpstest.ui.theme.CockpitTokens.AccentAmber
+import com.android.gpstest.ui.theme.CockpitTokens.AccentCrimson
+import com.android.gpstest.ui.theme.CockpitTokens.AccentEmerald
+import com.android.gpstest.ui.theme.CockpitTokens.AccentSky
+import com.android.gpstest.ui.theme.CockpitTokens.AccentViolet
+import com.android.gpstest.ui.theme.CockpitTokens.BgDeep
+import com.android.gpstest.ui.theme.CockpitTokens.ChipShape
+import com.android.gpstest.ui.theme.CockpitTokens.CockpitBar
+import com.android.gpstest.ui.theme.CockpitTokens.Hairline
+import com.android.gpstest.ui.theme.CockpitTokens.InkDim
+import com.android.gpstest.ui.theme.CockpitTokens.InkPrimary
+import com.android.gpstest.ui.theme.CockpitTokens.InkSecondary
+import com.android.gpstest.ui.theme.CockpitTokens.PlotBg
+import com.android.gpstest.ui.theme.CockpitTokens.Surface1
+import com.android.gpstest.ui.theme.CockpitTokens.Surface2
+import com.android.gpstest.ui.theme.CockpitTokens.TabularStyle
+import com.android.gpstest.ui.theme.HairlineDivider
+import com.android.gpstest.ui.theme.MetricCell
+import com.android.gpstest.ui.theme.MicroLabel
+import com.android.gpstest.ui.theme.StatusChip
+import com.android.gpstest.ui.theme.SurfacePanel
 import java.util.Locale
 import kotlin.math.abs
 import kotlin.math.cos
@@ -90,23 +110,7 @@ import kotlin.math.min
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-// ---- Aviation OLED Token System ----
-private val BgDeep = Color(0xFF0A0B0E)
-private val Surface1 = Color(0xFF13151B)
-private val Surface2 = Color(0xFF1B1F29)
-private val Hairline = Color(0xFF242936)
-private val InkPrimary = Color(0xFFF3F5F8)
-private val InkSecondary = Color(0xFF9AA3B5)
-private val InkDim = Color(0xFF646D80)
-
-// Semantic colors (high contrast on OLED, distinct hues for color-vision safety)
-private val AccentSky = Color(0xFF4DA3FF)       // L1 / active / sea
-private val AccentAmber = Color(0xFFFFB020)     // L5 / advisory / descent
-private val AccentEmerald = Color(0xFF2DD48F)   // nominal / fix / climb
-private val AccentCrimson = Color(0xFFFF5A5F)   // alarm / REC / sudden drop
-private val AccentViolet = Color(0xFFA77BFF)    // spoofing / cabin pressure
-
-private val TabularStyle = TextStyle(fontFeatureSettings = "tnum")
+// ---- Token Aviation OLED: tutti da com.android.gpstest.ui.theme.CockpitTokens (nessuna copia locale)
 
 /** Green from 40 dB-Hz up, amber around 30, red below 22 */
 fun cn0Color(cn0: Float): Color = when {
@@ -173,7 +177,7 @@ fun FlightScreen(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .background(Color(0xFF0E1015))
+                .background(CockpitBar)
                 .padding(horizontal = 14.dp, vertical = 10.dp)
         ) {
             SegmentedNavBar(
@@ -331,9 +335,9 @@ private fun RecLivePill(rows: Int, onClick: () -> Unit) {
     )
     Row(
         modifier = Modifier
-            .clip(RoundedCornerShape(99.dp))
+            .clip(ChipShape)
             .background(Color(0xFF281216))
-            .border(1.dp, AccentCrimson.copy(alpha = 0.7f), RoundedCornerShape(99.dp))
+            .border(1.dp, AccentCrimson.copy(alpha = 0.7f), ChipShape)
             .clickable(onClick = onClick)
             .padding(horizontal = 8.dp, vertical = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -889,7 +893,7 @@ private fun SkyPlot(sats: List<SkySat>, heading: Float?, modifier: Modifier) {
         }
 
         // Subtle radar disc background
-        drawCircle(Color(0xFF0E1117), r, c)
+        drawCircle(PlotBg, r, c)
 
         // Window-visible elevation band: 5°–60°
         val bandOuter = radius(5f)
@@ -951,7 +955,7 @@ private fun SkyPlot(sats: List<SkySat>, heading: Float?, modifier: Modifier) {
             if (sat.used) {
                 drawCircle(col, dot, p)
             } else {
-                drawCircle(Color(0xFF0E1117), dot, p)
+                drawCircle(PlotBg, dot, p)
                 drawCircle(col, dot, p, style = Stroke(1.8.dp.toPx()))
             }
             text(sat.gnss, Offset(p.x, p.y + 3.5.dp.toPx()), 9.5.sp, if (sat.used) BgDeep else col, paint)
@@ -1199,7 +1203,7 @@ private fun TrackPanel(s: FlightMonitor.State) {
                     .fillMaxWidth()
                     .height(160.dp)
                     .clip(RoundedCornerShape(10.dp))
-                    .background(Color(0xFF0E1117)),
+                    .background(PlotBg),
                 contentAlignment = Alignment.Center,
             ) {
                 Canvas(Modifier.fillMaxSize()) {
@@ -1394,7 +1398,7 @@ private fun trackSpanKm(pts: List<TrackPoint>): Double {
 @Composable
 private fun TrackMap(pts: List<TrackPoint>, estimate: Estimate?, modifier: Modifier) {
     val dash = remember { PathEffect.dashPathEffect(floatArrayOf(12f, 10f)) }
-    Canvas(modifier.clip(RoundedCornerShape(10.dp)).background(Color(0xFF0E1117))) {
+    Canvas(modifier.clip(RoundedCornerShape(10.dp)).background(PlotBg)) {
         val pad = 18.dp.toPx()
         // Subtle radar grid
         val gridCol = Hairline.copy(alpha = 0.45f)
@@ -1480,7 +1484,7 @@ private fun TelemetryChart(
             .fillMaxWidth()
             .height(height)
             .clip(RoundedCornerShape(8.dp))
-            .background(Color(0xFF0E1117))
+            .background(PlotBg)
             .padding(top = 6.dp, bottom = 6.dp, start = 4.dp, end = 6.dp)
     ) {
         val leftAxisW = 26.dp.toPx()
@@ -1550,81 +1554,7 @@ private fun TelemetryChart(
 
 // ---------------------------------------------------------------- Shared Primitives & Vector Glyphs
 
-@Composable
-private fun SurfacePanel(
-    title: String? = null,
-    trailing: String? = null,
-    content: @Composable () -> Unit,
-) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(16.dp))
-            .background(Surface1)
-            .border(1.dp, Hairline, RoundedCornerShape(16.dp))
-            .padding(16.dp)
-    ) {
-        if (title != null) {
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                MicroLabel(title, Modifier.weight(1f))
-                if (trailing != null) {
-                    Text(trailing, fontSize = 11.sp, color = InkSecondary, style = TabularStyle)
-                }
-            }
-            Spacer(Modifier.height(10.dp))
-        }
-        content()
-    }
-}
-
-@Composable
-private fun HairlineDivider(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().height(1.dp).background(Hairline.copy(alpha = 0.8f)))
-}
-
-@Composable
-private fun MicroLabel(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        fontSize = 10.5.sp,
-        fontWeight = FontWeight.SemiBold,
-        color = InkSecondary,
-        letterSpacing = 0.9.sp,
-        modifier = modifier,
-    )
-}
-
-@Composable
-private fun MetricCell(
-    label: String,
-    value: String,
-    unit: String = "",
-    color: Color = InkPrimary,
-    align: Alignment.Horizontal = Alignment.Start,
-) {
-    Column(horizontalAlignment = align) {
-        MicroLabel(label)
-        Spacer(Modifier.height(3.dp))
-        Row(verticalAlignment = Alignment.Bottom) {
-            Text(value, fontSize = 15.sp, fontWeight = FontWeight.SemiBold, color = color, style = TabularStyle)
-            if (unit.isNotEmpty()) Text(unit, fontSize = 11.sp, color = InkDim, modifier = Modifier.padding(bottom = 1.dp))
-        }
-    }
-}
-
-@Composable
-private fun StatusChip(text: String, color: Color) {
-    Box(
-        modifier = Modifier
-            .clip(RoundedCornerShape(99.dp))
-            .background(color.copy(alpha = 0.16f))
-            .border(1.dp, color.copy(alpha = 0.55f), RoundedCornerShape(99.dp))
-            .padding(horizontal = 9.dp, vertical = 4.dp),
-        contentAlignment = Alignment.Center,
-    ) {
-        Text(text, fontSize = 11.sp, fontWeight = FontWeight.Bold, color = color, style = TabularStyle)
-    }
-}
+// SurfacePanel, HairlineDivider, MicroLabel, MetricCell e StatusChip arrivano da ui.theme.CockpitTokens.kt
 
 @Composable
 private fun SignalBar(value: Float, min: Float, max: Float, color: Color) {
