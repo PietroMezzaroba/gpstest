@@ -24,10 +24,14 @@
     android:orientation="vertical"
     tools:context="com.android.gpstest.ui.MainActivity">
 
+    <!-- GPSTest Volo: barra piatta (niente ombra) cosi' toolbar, barre Compose e drawer
+         #0E1015 formano un'unica superficie; la separazione la fanno i filetti Hairline. -->
     <com.google.android.material.appbar.AppBarLayout
         android:layout_height="wrap_content"
         android:layout_width="match_parent"
+        android:background="?attr/colorPrimary"
         android:theme="@style/AppTheme.AppBarOverlay"
+        app:elevation="0dp"
         android:fitsSystemWindows="true">
 
         <androidx.appcompat.widget.Toolbar

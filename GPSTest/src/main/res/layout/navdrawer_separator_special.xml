@@ -13,23 +13,25 @@
   See the License for the specific language governing permissions and
   limitations under the License.
   -->
-
-
+<!-- GPSTest Volo: filetto + etichetta di sezione ("Dati di assistenza") allineata al testo delle voci -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-              android:layout_height="wrap_content"
-              android:layout_width="match_parent"
-              android:orientation="vertical">
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical">
 
-    <include layout="@layout/navdrawer_separator"/>
+    <include layout="@layout/navdrawer_separator" />
 
     <TextView
-            android:layout_width="fill_parent"
-            android:layout_height="fill_parent"
-            android:layout_marginLeft="@dimen/activity_horizontal_margin"
-            android:layout_marginStart="@dimen/activity_horizontal_margin"
-            android:paddingTop="4dp"
-            android:paddingBottom="6dp"
-            android:text="@string/navdrawer_separator_assist_data"
-            android:textColor="@color/navdrawer_icon_tint_light"
-            android:textStyle="bold"/>
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="28dp"
+        android:layout_marginEnd="28dp"
+        android:paddingTop="6dp"
+        android:paddingBottom="6dp"
+        android:fontFamily="sans-serif-medium"
+        android:letterSpacing="0.08"
+        android:text="@string/navdrawer_separator_assist_data"
+        android:textAllCaps="true"
+        android:textColor="#9AA3B5"
+        android:textSize="11sp" />
 </LinearLayout>

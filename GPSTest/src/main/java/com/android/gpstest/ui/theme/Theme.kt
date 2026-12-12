@@ -19,33 +19,30 @@ import androidx.compose.material.MaterialTheme
 import androidx.compose.material.darkColors
 import androidx.compose.material.lightColors
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
 
-// TODO - For more theme colors and dark mode see:
-// * https://material.io/design/color/the-color-system.html#tools-for-picking-colors
-// * https://material.io/resources/color/#!/?view.left=0&view.right=1&primary.color=3f50b5&primary.text.color=ffffff
-// * https://material.io/blog/android-material-theme-color
-// * https://material.io/blog/android-dark-theme-tutorial
-// * https://material.io/blog/material-theme-builder
-// Issue #277
-
-private val SkyBlue = Color(0xFF4DA3FF)
-private val CockpitBar = Color(0xFF0E1015)
-private val CockpitSurface = Color(0xFF13151B)
-private val CockpitBg = Color(0xFF0A0B0E)
+// Le tinte vengono dal design system condiviso Aviation OLED (CockpitTokens.kt).
+// Il tema chiaro resta quello originale con la barra scura unificata; il tema scuro e'
+// la palette OLED completa usata da Volo e Stato.
 
 private val lightColors = lightColors(
-    primary = CockpitBar,
-    primaryVariant = CockpitBg,
-    secondary = SkyBlue,
+    primary = CockpitTokens.CockpitBar,
+    primaryVariant = CockpitTokens.BgDeep,
+    secondary = CockpitTokens.AccentSky,
 )
 
 private val darkColors = darkColors(
-    primary = SkyBlue,
-    primaryVariant = CockpitBar,
-    secondary = SkyBlue,
-    background = CockpitBg,
-    surface = CockpitSurface,
+    primary = CockpitTokens.AccentSky,
+    primaryVariant = CockpitTokens.CockpitBar,
+    secondary = CockpitTokens.AccentSky,
+    secondaryVariant = CockpitTokens.AccentSky,
+    background = CockpitTokens.BgDeep,
+    surface = CockpitTokens.Surface1,
+    error = CockpitTokens.AccentCrimson,
+    onPrimary = CockpitTokens.BgDeep,
+    onSecondary = CockpitTokens.BgDeep,
+    onBackground = CockpitTokens.InkPrimary,
+    onSurface = CockpitTokens.InkPrimary,
+    onError = CockpitTokens.BgDeep,
 )
 
 @Composable

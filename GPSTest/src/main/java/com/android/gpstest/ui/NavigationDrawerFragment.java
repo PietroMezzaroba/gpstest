@@ -24,7 +24,19 @@ package com.android.gpstest.ui;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
+import android.graphics.Canvas;
+import android.graphics.ColorFilter;
+import android.graphics.Matrix;
+import android.graphics.Paint;
+import android.graphics.Path;
+import android.graphics.PixelFormat;
+import android.graphics.Rect;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.RippleDrawable;
+import android.graphics.drawable.StateListDrawable;
 import android.os.Bundle;
 import android.util.Log;
 import android.view.LayoutInflater;
@@ -37,12 +49,16 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.ActionBar;
 import androidx.appcompat.app.ActionBarDrawerToggle;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.PathParser;
 import androidx.core.view.GravityCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.Fragment;
 
 import com.android.gpstest.Application;
+import com.android.gpstest.BuildConfig;
 import com.android.gpstest.R;
 import com.android.gpstest.library.util.IOUtils;
 import com.android.gpstest.library.util.LibUIUtils;
@@ -148,6 +164,37 @@ public class NavigationDrawerFragment extends Fragment {
             0,  // Accuracy
             0  // Flight
     };
+
+    // Icone Material (24x24, stile pieno come le altre) disegnate da path per le voci che non
+    // avevano un drawable: cosi' tutte le voci hanno un'icona e il testo resta allineato.
+    private static final String ICON_PATH_SETTINGS =
+            "M19.14,12.94c0.04,-0.3 0.06,-0.61 0.06,-0.94c0,-0.32 -0.02,-0.64 -0.07,-0.94l2.03,-1.58"
+                    + "c0.18,-0.14 0.23,-0.41 0.12,-0.61l-1.92,-3.32c-0.12,-0.22 -0.37,-0.29 -0.59,-0.22"
+                    + "l-2.39,0.96c-0.5,-0.38 -1.03,-0.7 -1.62,-0.94L14.4,2.81c-0.04,-0.24 -0.24,-0.41 -0.48,-0.41"
+                    + "h-3.84c-0.24,0 -0.43,0.17 -0.47,0.41L9.25,5.35C8.66,5.59 8.12,5.92 7.63,6.29L5.24,5.33"
+                    + "c-0.22,-0.08 -0.47,0 -0.59,0.22L2.74,8.87C2.62,9.08 2.66,9.34 2.86,9.48l2.03,1.58"
+                    + "C4.84,11.36 4.8,11.69 4.8,12s0.02,0.64 0.07,0.94l-2.03,1.58c-0.18,0.14 -0.23,0.41 -0.12,0.61"
+                    + "l1.92,3.32c0.12,0.22 0.37,0.29 0.59,0.22l2.39,-0.96c0.5,0.38 1.03,0.7 1.62,0.94l0.36,2.54"
+                    + "c0.05,0.24 0.24,0.41 0.48,0.41h3.84c0.24,0 0.44,-0.17 0.47,-0.41l0.36,-2.54"
+                    + "c0.59,-0.24 1.13,-0.56 1.62,-0.94l2.39,0.96c0.22,0.08 0.47,0 0.59,-0.22l1.92,-3.32"
+                    + "c0.12,-0.22 0.07,-0.47 -0.12,-0.61L19.14,12.94z"
+                    + "M12,15.6c-1.98,0 -3.6,-1.62 -3.6,-3.6s1.62,-3.6 3.6,-3.6s3.6,1.62 3.6,3.6S13.98,15.6 12,15.6z";
+
+    private static final String ICON_PATH_INFO =
+            "M12,2C6.48,2 2,6.48 2,12s4.48,10 10,10 10,-4.48 10,-10S17.52,2 12,2z"
+                    + "M13,17h-2v-6h2v6zM13,9h-2V7h2v2z";
+
+    private static final String ICON_PATH_FEEDBACK =
+            "M20,2H4c-1.1,0 -1.99,0.9 -1.99,2L2,22l4,-4h14c1.1,0 2,-0.9 2,-2V4c0,-1.1 -0.9,-2 -2,-2z"
+                    + "M13,14h-2v-2h2v2zM13,10h-2V6h2v4z";
+
+    // Colori Aviation OLED (stessi valori di ui/theme/CockpitTokens.kt)
+    private static final int COLOR_INK_PRIMARY = 0xFFF3F5F8;
+    private static final int COLOR_INK_SECONDARY = 0xFF9AA3B5;
+    private static final int COLOR_INK_DIM = 0xFF646D80;
+    private static final int COLOR_ACCENT_SKY = 0xFF4DA3FF;
+    private static final int COLOR_PILL_SELECTED = 0x244DA3FF; // AccentSky al 14%
+    private static final int COLOR_PILL_RIPPLE = 0x334DA3FF;   // AccentSky al 20%
 
     // list of navdrawer items that were actually added to the navdrawer, in order
     private List<Integer> mNavDrawerItems = new ArrayList<>();
@@ -436,9 +483,12 @@ public class NavigationDrawerFragment extends Fragment {
             return;
         }
 
-        // Set background color of nav drawer
-        if (Application.Companion.getPrefs().getBoolean(getString(R.string.pref_key_dark_theme), false)) {
-            mDrawerItemsListContainer.setBackgroundColor(getContext().getResources().getColor(R.color.navdrawer_background_dark));
+        // Lo sfondo OLED #0E1015 e' fisso nel layout (coerente con la toolbar unificata).
+        // Intestazione: versione con cifre tabulari sotto il nome dell'app.
+        TextView subtitle = mDrawerItemsListContainer.findViewById(R.id.navdrawer_header_subtitle);
+        if (subtitle != null) {
+            subtitle.setText("v" + BuildConfig.VERSION_NAME);
+            subtitle.setVisibility(View.VISIBLE);
         }
 
         // Populate views
@@ -473,11 +523,8 @@ public class NavigationDrawerFragment extends Fragment {
             return view;
         }
 
-        if (Application.Companion.getPrefs().getBoolean(getString(R.string.pref_key_dark_theme), false)
-                && layoutToInflate == R.layout.navdrawer_item) {
-            // Dark theme
-            view.setBackgroundResource(R.drawable.navdrawer_item_selectable_dark);
-        }
+        // Pillola arrotondata: tinta AccentSky quando selezionata, ripple al tocco
+        view.setBackground(makePillBackground());
 
         ImageView iconView = view.findViewById(R.id.icon);
         TextView titleView = view.findViewById(R.id.title);
@@ -489,10 +536,13 @@ public class NavigationDrawerFragment extends Fragment {
         int secondaryIconId = itemId >= 0 && itemId < NAVDRAWER_ICON_SECONDARY_RES_ID.length ?
                 NAVDRAWER_ICON_SECONDARY_RES_ID[itemId] : 0;
 
-        // set icon and text
-        iconView.setVisibility(iconId > 0 ? View.VISIBLE : View.GONE);
+        // set icon and text (le voci senza drawable usano un'icona vettoriale da path)
+        String iconPath = iconId > 0 ? null : getIconPath(itemId);
+        iconView.setVisibility(iconId > 0 || iconPath != null ? View.VISIBLE : View.INVISIBLE);
         if (iconId > 0) {
             iconView.setImageResource(iconId);
+        } else if (iconPath != null) {
+            iconView.setImageDrawable(new PathIconDrawable(iconPath));
         }
         titleView.setText(getString(titleId));
 
@@ -533,30 +583,20 @@ public class NavigationDrawerFragment extends Fragment {
                 // Don't change any formatting, since this is a category that launches a new activity
                 return;
             } else {
-                // Show the category as highlighted by changing background, text, and icon color
+                // Voce attiva: pillola tintata (stato selected) + testo e icona AccentSky
                 view.setSelected(true);
-                titleView.setTextColor(
-                        getResources().getColor(R.color.navdrawer_text_color_selected));
-                iconView.setColorFilter(
-                        getResources().getColor(R.color.navdrawer_icon_tint_selected));
-                secondaryIconView.setColorFilter(
-                        getResources().getColor(R.color.navdrawer_icon_tint_selected));
+                titleView.setTextColor(COLOR_ACCENT_SKY);
+                iconView.setColorFilter(COLOR_ACCENT_SKY);
+                secondaryIconView.setColorFilter(COLOR_ACCENT_SKY);
             }
         } else {
             // Show the category as not highlighted, if its not currently selected
             if (itemId != mCurrentSelectedPosition) {
+                // Drawer sempre OLED: testo InkPrimary, icona InkSecondary, link esterno InkDim
                 view.setSelected(false);
-                if (Application.Companion.getPrefs().getBoolean(getString(R.string.pref_key_dark_theme), false)) {
-                    // Dark theme
-                    titleView.setTextColor(getResources().getColor(R.color.navdrawer_text_color_dark));
-                    iconView.setColorFilter(getResources().getColor(R.color.navdrawer_icon_tint_dark));
-                    secondaryIconView.setColorFilter(getResources().getColor(R.color.navdrawer_icon_tint_dark));
-                } else {
-                    // Light theme
-                    titleView.setTextColor(getResources().getColor(R.color.navdrawer_text_color_light));
-                    iconView.setColorFilter(getResources().getColor(R.color.navdrawer_icon_tint_light));
-                    secondaryIconView.setColorFilter(getResources().getColor(R.color.navdrawer_icon_tint_light));
-                }
+                titleView.setTextColor(COLOR_INK_PRIMARY);
+                iconView.setColorFilter(COLOR_INK_SECONDARY);
+                secondaryIconView.setColorFilter(COLOR_INK_DIM);
             }
         }
     }
@@ -582,5 +622,103 @@ public class NavigationDrawerFragment extends Fragment {
                 itemId == NAVDRAWER_ITEM_INJECT_TIME_DATA ||
                 itemId == NAVDRAWER_ITEM_CLEAR_AIDING_DATA ||
                 itemId == NAVDRAWER_ITEM_SEND_FEEDBACK;
+    }
+
+    /** Path dell'icona vettoriale per le voci che non hanno un drawable, oppure null. */
+    @Nullable
+    private static String getIconPath(int itemId) {
+        switch (itemId) {
+            case NAVDRAWER_ITEM_SETTINGS:
+                return ICON_PATH_SETTINGS;
+            case NAVDRAWER_ITEM_HELP:
+                return ICON_PATH_INFO;
+            case NAVDRAWER_ITEM_SEND_FEEDBACK:
+                return ICON_PATH_FEEDBACK;
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Sfondo a pillola (raggio pieno) per una voce: AccentSky al 14% quando selezionata,
+     * trasparente altrimenti, con ripple AccentSky limitato alla stessa pillola.
+     */
+    private Drawable makePillBackground() {
+        float radius = 24f * getResources().getDisplayMetrics().density;
+
+        GradientDrawable selected = new GradientDrawable();
+        selected.setShape(GradientDrawable.RECTANGLE);
+        selected.setCornerRadius(radius);
+        selected.setColor(COLOR_PILL_SELECTED);
+
+        StateListDrawable content = new StateListDrawable();
+        content.addState(new int[]{android.R.attr.state_selected}, selected);
+        content.addState(new int[]{}, null);
+
+        GradientDrawable mask = new GradientDrawable();
+        mask.setShape(GradientDrawable.RECTANGLE);
+        mask.setCornerRadius(radius);
+        mask.setColor(0xFFFFFFFF);
+
+        return new RippleDrawable(ColorStateList.valueOf(COLOR_PILL_RIPPLE), content, mask);
+    }
+
+    /**
+     * Drawable minimale che disegna un path SVG in viewport 24x24, tintabile con
+     * ImageView.setColorFilter() come gli altri drawable del drawer.
+     */
+    private static final class PathIconDrawable extends Drawable {
+        private static final float VIEWPORT = 24f;
+        private final Path mSource;
+        private final Path mScaled = new Path();
+        private final Matrix mMatrix = new Matrix();
+        private final Paint mPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+
+        PathIconDrawable(String pathData) {
+            mSource = PathParser.createPathFromPathData(pathData);
+            mPaint.setStyle(Paint.Style.FILL);
+            mPaint.setColor(COLOR_INK_SECONDARY);
+        }
+
+        @Override
+        protected void onBoundsChange(@NonNull Rect bounds) {
+            super.onBoundsChange(bounds);
+            float scale = Math.min(bounds.width(), bounds.height()) / VIEWPORT;
+            mMatrix.setScale(scale, scale);
+            mMatrix.postTranslate(bounds.left, bounds.top);
+            mSource.transform(mMatrix, mScaled);
+        }
+
+        @Override
+        public void draw(@NonNull Canvas canvas) {
+            canvas.drawPath(mScaled, mPaint);
+        }
+
+        @Override
+        public void setAlpha(int alpha) {
+            mPaint.setAlpha(alpha);
+            invalidateSelf();
+        }
+
+        @Override
+        public void setColorFilter(@Nullable ColorFilter colorFilter) {
+            mPaint.setColorFilter(colorFilter);
+            invalidateSelf();
+        }
+
+        @Override
+        public int getOpacity() {
+            return PixelFormat.TRANSLUCENT;
+        }
+
+        @Override
+        public int getIntrinsicWidth() {
+            return -1;
+        }
+
+        @Override
+        public int getIntrinsicHeight() {
+            return -1;
+        }
     }
 }

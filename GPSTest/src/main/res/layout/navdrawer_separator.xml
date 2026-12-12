@@ -13,12 +13,12 @@
   See the License for the specific language governing permissions and
   limitations under the License.
   -->
-
+<!-- GPSTest Volo: filetto sottile Hairline fra i gruppi del drawer -->
 <View xmlns:android="http://schemas.android.com/apk/res/android"
-      android:layout_marginTop="7dp"
-      android:layout_marginBottom="8dp"
-      android:gravity="start|center_vertical"
-      android:layout_width="match_parent"
-      android:background="#e5e5e5"
-      android:layout_height="1dp"/>
-
+    android:layout_width="match_parent"
+    android:layout_height="1dp"
+    android:layout_marginStart="28dp"
+    android:layout_marginTop="8dp"
+    android:layout_marginEnd="28dp"
+    android:layout_marginBottom="8dp"
+    android:background="#242936" />

@@ -1,25 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- GPSTest Volo: icona a tema Material You (solo alfa, il sistema applica la tinta) -->
+<!-- Satellite con pannelli a 3 celle ruotato di 45 gradi davanti a un'orbita ellittica
+     (semiassi 31 x 14, inclinata di 30 gradi) che si interrompe dove passa dietro.
+     Tutto il contenuto sta entro r=33 dal centro (safe zone delle icone adattive). -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
 
-    <path
-        android:pathData="M54,25 A29,29 0 1,0 54,83 A29,29 0 1,0 54,25 Z"
-        android:strokeWidth="2.2"
-        android:strokeColor="#FFFFFFFF" />
+    <!-- Orbita: due archi, interrotti dove passa dietro al satellite -->
+    <path android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M35.94,58.10 A31,14 30 0,1 55.27,38.92" />
+    <path android:strokeColor="#FFFFFFFF"
+        android:strokeWidth="2.5"
+        android:strokeLineCap="round"
+        android:pathData="M72.06,49.90 A31,14 30 0,1 52.73,69.08" />
 
-    <group
-        android:pivotX="54"
-        android:pivotY="54"
-        android:rotation="45">
-        <path
-            android:fillColor="#FFFFFFFF"
-            android:pathData="M54,32 L56.6,38.5 L56.6,47.8 L72.5,56.2 L72.5,59.8 L56.6,55 L56.2,67 L62,71.2 L62,74 L54,71.6 L46,74 L46,71.2 L51.8,67 L51.4,55 L35.5,59.8 L35.5,56.2 L51.4,47.8 L51.4,38.5 Z" />
-    </group>
-
-    <path
-        android:fillColor="#FFFFFFFF"
-        android:pathData="M75,29 A3.8,3.8 0 1,0 75,36.6 A3.8,3.8 0 1,0 75,29 Z" />
+    <!-- Satellite: corpo, bracci e pannelli a 3 celle -->
+    <path android:fillColor="#FFFFFFFF"
+        android:pathData="M53.01,45.09 L53.64,44.73 L54.36,44.73 L54.99,45.09 L62.91,53.01 L63.27,53.64 L63.27,54.36 L62.91,54.99 L54.99,62.91 L54.36,63.27 L53.64,63.27 L53.01,62.91 L45.09,54.99 L44.73,54.36 L44.73,53.64 L45.09,53.01Z M57.54,48.34 L60.65,45.23 L62.77,47.35 L59.66,50.46Z M45.23,60.65 L48.34,57.54 L50.46,59.66 L47.35,62.77Z M59.80,38.87 L60.22,38.69 L60.65,38.87 L69.13,47.35 L69.31,47.78 L69.13,48.20 L66.59,50.75 L66.16,50.92 L65.74,50.75 L57.25,42.26 L57.08,41.84 L57.25,41.41Z M64.25,34.41 L64.68,34.24 L65.10,34.41 L73.59,42.90 L73.76,43.32 L73.59,43.75 L71.04,46.29 L70.62,46.47 L70.19,46.29 L61.71,37.81 L61.53,37.38 L61.71,36.96Z M68.71,29.96 L69.13,29.78 L69.56,29.96 L78.04,38.44 L78.22,38.87 L78.04,39.29 L75.50,41.84 L75.07,42.01 L74.65,41.84 L66.16,33.35 L65.99,32.93 L66.16,32.50Z M41.41,57.25 L41.84,57.08 L42.26,57.25 L50.75,65.74 L50.92,66.16 L50.75,66.59 L48.20,69.13 L47.78,69.31 L47.35,69.13 L38.87,60.65 L38.69,60.22 L38.87,59.80Z M36.96,61.71 L37.38,61.53 L37.81,61.71 L46.29,70.19 L46.47,70.62 L46.29,71.04 L43.75,73.59 L43.32,73.76 L42.90,73.59 L34.41,65.10 L34.24,64.68 L34.41,64.25Z M32.50,66.16 L32.93,65.99 L33.35,66.16 L41.84,74.65 L42.01,75.07 L41.84,75.50 L39.29,78.04 L38.87,78.22 L38.44,78.04 L29.96,69.56 L29.78,69.13 L29.96,68.71Z" />
 </vector>
