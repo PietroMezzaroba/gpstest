@@ -153,7 +153,7 @@ internal object FlightNav {
         if (ageS > DR_MAX_AGE_S) return null
         val moving = speedMs != null && bearingDeg != null && speedMs >= 2f
         val (eLat, eLon) = if (moving) destination(lat, lon, bearingDeg!!.toDouble(), speedMs!! * ageS) else lat to lon
-        val growth = if (moving) DR_GROWTH_M_PER_S else DR_GROWTH_SLOW_M_PER_S
+        val growth = if (moving) (speedMs!! * 0.04f).coerceIn(DR_GROWTH_SLOW_M_PER_S, DR_GROWTH_M_PER_S) else DR_GROWTH_SLOW_M_PER_S
         val acc = (accuracyM ?: 50f) + growth * ageS.toFloat()
         return Estimate(eLat, eLon, acc, ageS.toInt())
     }

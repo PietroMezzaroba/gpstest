@@ -53,6 +53,9 @@ class FlightNavTest {
         val e = FlightNav.estimate(45.0, 12.0, 0.3f, null, 10f, 10_000L)
         assertEquals(45.0, e!!.lat, 1e-9)
         assertEquals(25f, e.accuracyM, 0.1f)
+        // Low city speed (7 m/s ≈ 25 km/h) grows at 1.5 m/s instead of airliner 10 m/s
+        val city = FlightNav.estimate(45.0, 12.0, 7f, 90f, 10f, 60_000L)
+        assertEquals(100f, city!!.accuracyM, 0.5f)
         assertNull(FlightNav.estimate(45.0, 12.0, 250f, 0f, 10f, 31 * 60_000L))
     }
 

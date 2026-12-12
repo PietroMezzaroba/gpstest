@@ -29,17 +29,23 @@ import androidx.compose.ui.graphics.Color
 // * https://material.io/blog/material-theme-builder
 // Issue #277
 
-private val Purple500 = Color(0xFF3F51B5)
-private val Purple700 = Color(0xFF303F9F)
+private val SkyBlue = Color(0xFF4DA3FF)
+private val CockpitBar = Color(0xFF0E1015)
+private val CockpitSurface = Color(0xFF13151B)
+private val CockpitBg = Color(0xFF0A0B0E)
 
 private val lightColors = lightColors(
-    primary = Purple500,
-    primaryVariant = Purple700
+    primary = CockpitBar,
+    primaryVariant = CockpitBg,
+    secondary = SkyBlue,
 )
 
 private val darkColors = darkColors(
-    primary = Purple500,
-    primaryVariant = Purple700
+    primary = SkyBlue,
+    primaryVariant = CockpitBar,
+    secondary = SkyBlue,
+    background = CockpitBg,
+    surface = CockpitSurface,
 )
 
 @Composable

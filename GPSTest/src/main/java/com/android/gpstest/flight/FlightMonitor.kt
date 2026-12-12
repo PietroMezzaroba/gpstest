@@ -56,8 +56,11 @@ object FlightMonitor {
     private const val PREF_AUTO_LOG = "flight_auto_log"
     /** Rows kept in memory while not logging, written at the start of a log: 10 minutes back */
     private const val PREBUFFER_ROWS = 600
+    private const val PREBUFFER_MAX_AGE_MS = 10 * 60_000L
     private const val HISTORY_SECONDS = 15 * 60
     private const val REFERENCE_SECONDS = 60
+    /** Coarse AGC chips (e.g. Pixel 10 S.LSI, 1.30 dB steps) stay flat for minutes in quiet RF */
+    private const val AGC_FROZEN_SECONDS = 10 * 60
     private const val FIX_STALE_MS = 5_000L
     private const val ESTIMATE_MIN_AGE_MS = 2_000L
     private const val HEADING_STATIONARY_CLEAR_MS = 15_000L
@@ -194,7 +197,7 @@ object FlightMonitor {
     private var autoStarted = false
     private var autoLogSuppressed = false
     private var landedSinceMs = 0L
-    private val prebuffer = ArrayDeque<String>()
+    private val prebuffer = ArrayDeque<Pair<Long, String>>()
 
     private val pressureListener = object : SensorEventListener {
         override fun onSensorChanged(event: SensorEvent) {
@@ -270,6 +273,7 @@ object FlightMonitor {
         sensorManager = null
         pressureHpa = null
         pressureHistory.clear()
+        prebuffer.clear()
         publish(_state.value.copy(tracking = false))
     }
 
@@ -552,7 +556,7 @@ object FlightMonitor {
             l5 = BandStats(l5.size, l5.count { it.usedInFix }, cn0L5, a5, d5),
             cn0MaxByGnss = cn0Max,
             agcAvailable = a1 != null || a5 != null,
-            agcFrozen = agcEpochs >= REFERENCE_SECONDS && agcMax - agcMin < 0.05f,
+            agcFrozen = agcEpochs >= AGC_FROZEN_SECONDS && agcMax - agcMin < 0.05f,
             history = history.toList(),
             sky = sky,
             headingDeg = heading,
@@ -655,7 +659,8 @@ object FlightMonitor {
             "volo-$stamp.csv"
         }
         val file = File(dir, name)
-        val pre = prebuffer.toList()
+        val cutoff = System.currentTimeMillis() - PREBUFFER_MAX_AGE_MS
+        val pre = prebuffer.filter { it.first >= cutoff }.map { it.second }
         prebuffer.clear()
         loggingActive = true
         logFile = file
@@ -745,8 +750,11 @@ object FlightMonitor {
             append(s.overflight?.cityDistanceKm?.let { "%.1f".format(Locale.US, it) } ?: "")
         }
         if (!loggingActive) {
-            prebuffer.addLast(row)
-            while (prebuffer.size > PREBUFFER_ROWS) prebuffer.removeFirst()
+            prebuffer.addLast(epochMs to row)
+            val cutoff = epochMs - PREBUFFER_MAX_AGE_MS
+            while (prebuffer.size > PREBUFFER_ROWS || (prebuffer.isNotEmpty() && prebuffer.first().first < cutoff)) {
+                prebuffer.removeFirst()
+            }
             return
         }
         logRows++
