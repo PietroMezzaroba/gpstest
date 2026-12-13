@@ -605,11 +605,18 @@ class ForegroundOnlyLocationService : LifecycleService() {
 
     private fun postOngoingActivityNotification() {
         if (!isForeground) {
-            isForeground = true
             Log.d(TAG, "Posting ongoing activity notification")
-
             createNotificationChannel()
-            startForeground(NOTIFICATION_ID, buildNotification(currentLocation, currentSatellites))
+            try {
+                startForeground(NOTIFICATION_ID, buildNotification(currentLocation, currentSatellites))
+                isForeground = true
+            } catch (e: Exception) {
+                // Android 14+ (targetSdk 36) throws SecurityException or ForegroundServiceStartNotAllowedException
+                // if location FGS is started while the app is not in an eligible foreground state
+                Log.w(TAG, "Cannot enter foreground location service: $e")
+                isForeground = false
+                unsubscribeToLocationUpdates()
+            }
         }
     }
 

@@ -85,6 +85,7 @@ class MapFragment : Fragment(), MapInterface {
     // Resa scura della mappa (tile filtrati, marker e testi in palette Aviation OLED)
     private var darkMap = false
     private var copyrightOverlay: CopyrightOverlay? = null
+    private var cachedLocationIcon: Drawable? = null
 
     // User preferences for map rotation based on sensors
     private var rotate = false
@@ -551,6 +552,7 @@ class MapFragment : Fragment(), MapInterface {
      * AccentSky pieno, cosi' resta nitido sia sui tile scuri sia sul satellite.
      */
     private fun locationMarkerIcon(): Drawable {
+        cachedLocationIcon?.let { return it }
         val ctx = Application.app
         val size = dp(44f).toInt()
         val c = size / 2f
@@ -567,7 +569,7 @@ class MapFragment : Fragment(), MapInterface {
         // Punto
         paint.color = ContextCompat.getColor(ctx, R.color.map_accent_sky)
         canvas.drawCircle(c, c, dp(6.5f), paint)
-        return BitmapDrawable(ctx.resources, bitmap)
+        return BitmapDrawable(ctx.resources, bitmap).also { cachedLocationIcon = it }
     }
 
     companion object {

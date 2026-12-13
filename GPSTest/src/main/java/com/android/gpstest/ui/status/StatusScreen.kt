@@ -16,7 +16,6 @@
 package com.android.gpstest.ui.status
 
 import android.location.Location
-import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -24,7 +23,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -35,10 +33,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.LocalContentColor
 import androidx.compose.material.MaterialTheme
 import androidx.compose.material.Text
@@ -51,15 +49,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.geometry.CornerRadius
-import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -99,9 +90,8 @@ import kotlin.math.roundToInt
 
 /*
  * Schermata Stato in stile Aviation OLED: pannello posizione, pannello Galileo OSNMA e due
- * tabelle (GNSS e SBAS) con intestazione fissa durante lo scorrimento. Tutta la schermata e' un
- * solo LazyColumn: le righe dei satelliti sono "fette" di un unico pannello (alto, centro, basso)
- * cosi' l'intestazione delle colonne puo' restare agganciata in cima (stickyHeader).
+ * pannelli tabella (GNSS e SBAS) dentro una Column scorrevole (in Compose 1.0.5 dentro
+ * RelativeLayout/SlidingUpPanelLayout il LazyColumn con stickyHeader causava crash di misura).
  */
 
 // ---- Soglie C/N0 (dB-Hz): >= 35 buono, 25-35 discreto, < 25 debole
@@ -148,7 +138,6 @@ private val COL_ELEV = 34.dp
 private val COL_AZIM = 38.dp
 private val ROW_PADDING_H = 12.dp
 
-@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun StatusScreen(viewModel: SignalInfoViewModel, osnmaState: StateFlow<OsnmaUiState>) {
     //
@@ -169,63 +158,54 @@ fun StatusScreen(viewModel: SignalInfoViewModel, osnmaState: StateFlow<OsnmaUiSt
 
     val osnmaMarks = osnma.status?.takeIf { osnma.enabled }?.marks() ?: emptyMap()
     val filterActive = gnssFilter(app, prefs).isNotEmpty()
-    // Risorse (bandiere, sigilli, descrizioni) risolte una volta qui e passate alle righe:
-    // nessuna lettura di CompositionLocal dentro gli elementi del LazyColumn
+    // Risorse (bandiere, sigilli, descrizioni) risolte una volta qui e passate alle righe
     val icons = rememberSatIcons()
-    // Chiavi primitive e uniche per le righe (vedi stableKeys)
-    val gnssKeys = remember(gnssStatuses) { stableKeys(gnssStatuses, "g") }
-    val sbasKeys = remember(sbasStatuses) { stableKeys(sbasStatuses, "s") }
+    // Copie immutabili difensive contro eventuali mutazioni in-place nel ViewModel
+    val gnssSnapshot = gnssStatuses.toList()
+    val sbasSnapshot = sbasStatuses.toList()
 
     // Senza Surface/Card il colore di default del testo sarebbe nero: inchiostro chiaro ovunque
+    // Usa Column + verticalScroll invece di LazyColumn+stickyHeader (in Compose 1.0.5 dentro
+    // RelativeLayout/SlidingUpPanelLayout il LazyColumn crashava con double-measure / IOBE).
     CompositionLocalProvider(LocalContentColor provides CockpitTokens.InkPrimary) {
-        LazyColumn(
+        Column(
             modifier = Modifier
                 .fillMaxSize()
-                .background(CockpitTokens.BgDeep),
-            contentPadding = PaddingValues(
-                start = CockpitTokens.ScreenPadding,
-                end = CockpitTokens.ScreenPadding,
-                top = CockpitTokens.ScreenPadding,
-                bottom = 28.dp,
-            ),
+                .background(CockpitTokens.BgDeep)
+                .verticalScroll(rememberScrollState())
+                .padding(
+                    start = CockpitTokens.ScreenPadding,
+                    end = CockpitTokens.ScreenPadding,
+                    top = CockpitTokens.ScreenPadding,
+                    bottom = 28.dp,
+                ),
+            verticalArrangement = Arrangement.spacedBy(CockpitTokens.PanelGap),
         ) {
-            item(key = "location") {
-                LocationCard(
-                    location,
-                    ttff,
-                    altitudeMsl,
-                    dop,
-                    satelliteMetadata,
-                    fixState,
-                    modifier = Modifier.padding(bottom = CockpitTokens.PanelGap),
-                )
-            }
-            item(key = "osnma") {
-                OsnmaCard(osnma, modifier = Modifier.padding(bottom = CockpitTokens.PanelGap))
-            }
+            LocationCard(
+                location,
+                ttff,
+                altitudeMsl,
+                dop,
+                satelliteMetadata,
+                fixState,
+            )
+            OsnmaCard(osnma)
             if (filterActive) {
-                item(key = "filter") {
-                    FilterBar(allStatuses.size, satelliteMetadata) {
-                        PreferenceUtils.clearGnssFilter(app, prefs)
-                    }
+                FilterBar(allStatuses.size, satelliteMetadata) {
+                    PreferenceUtils.clearGnssFilter(app, prefs)
                 }
             }
-            satelliteSection(
-                prefix = "gnss",
+            SatellitePanel(
                 title = "SATELLITI GNSS",
                 isGnss = true,
-                statuses = gnssStatuses,
-                keys = gnssKeys,
+                statuses = gnssSnapshot,
                 osnmaMarks = osnmaMarks,
                 icons = icons,
             )
-            item(key = "gap-sbas") { Spacer(Modifier.height(CockpitTokens.PanelGap)) }
-            satelliteSection(
-                prefix = "sbas",
+            SatellitePanel(
                 title = "SATELLITI SBAS",
                 isGnss = false,
-                statuses = sbasStatuses,
-                keys = sbasKeys,
+                statuses = sbasSnapshot,
                 osnmaMarks = emptyMap(),
                 icons = icons,
             )
@@ -234,50 +214,34 @@ fun StatusScreen(viewModel: SignalInfoViewModel, osnmaState: StateFlow<OsnmaUiSt
 }
 
 /**
- * Chiavi per il LazyColumn: costellazione, satellite e frequenza portante identificano il
- * segnale. Se un dispositivo riporta due volte lo stesso segnale (senza frequenza), il
- * duplicato riceve un suffisso: chiavi doppie farebbero cadere il LazyColumn.
+ * Una tabella satelliti racchiusa in un unico pannello OLED (intestazione, righe, legenda).
+ * La tabella SBAS vuota diventa un pannello compatto con il messaggio "non disponibile".
  */
-private fun stableKeys(statuses: List<SatelliteStatus>, prefix: String): List<String> {
-    val seen = HashMap<String, Int>(statuses.size * 2)
-    return statuses.map { s ->
-        val base = "$prefix-${s.gnssType.ordinal}-${s.sbasType.ordinal}-${s.svid}-" +
-                s.carrierFrequencyHz.toLong()
-        val n = seen[base] ?: 0
-        seen[base] = n + 1
-        if (n == 0) base else "$base#$n"
-    }
-}
-
-/**
- * Una tabella satelliti: intestazione fissa (titolo, conteggio in uso, nomi delle colonne),
- * una riga per segnale e il piede con la legenda. La tabella SBAS vuota diventa un pannello
- * compatto con il messaggio "non disponibile", come prima.
- */
-@OptIn(ExperimentalFoundationApi::class)
-private fun LazyListScope.satelliteSection(
-    prefix: String,
+@Composable
+private fun SatellitePanel(
     title: String,
     isGnss: Boolean,
     statuses: List<SatelliteStatus>,
-    keys: List<String>,
     osnmaMarks: Map<Int, OsnmaMark>,
     icons: SatIcons,
 ) {
     if (!showList(isGnss, statuses)) {
-        item(key = "$prefix-empty") { NotAvailablePanel(title, isGnss) }
+        NotAvailablePanel(title, isGnss)
         return
     }
     val used = statuses.count { it.usedInFix }
-    stickyHeader(key = "$prefix-header") {
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clip(CockpitTokens.PanelShape)
+            .background(CockpitTokens.Surface1)
+            .border(1.dp, CockpitTokens.Hairline, CockpitTokens.PanelShape)
+    ) {
         SatTableHeader(title, isGnss, used, statuses.size)
-    }
-    items(count = statuses.size, key = { keys[it] }) { i ->
-        val s = statuses[i]
-        val mark = if (s.gnssType == GnssType.GALILEO) osnmaMarks[s.svid] else null
-        SatRow(s, mark, icons)
-    }
-    item(key = "$prefix-footer") {
+        for (s in statuses) {
+            val mark = if (s.gnssType == GnssType.GALILEO) osnmaMarks[s.svid] else null
+            SatRow(s, mark, icons)
+        }
         SatTableFooter(isEmpty = statuses.isEmpty(), isGnss = isGnss)
     }
 }
@@ -287,79 +251,11 @@ private fun showList(isGnss: Boolean, satStatuses: List<SatelliteStatus>): Boole
             (!isGnss && satStatuses.isNotEmpty())
 }
 
-// ---------------------------------------------------------------- fette di pannello
-
-private enum class Slice { TOP, MIDDLE, BOTTOM }
-
-private val SliceTopShape = RoundedCornerShape(topStart = 16.dp, topEnd = 16.dp)
-private val SliceBottomShape = RoundedCornerShape(bottomStart = 16.dp, bottomEnd = 16.dp)
-
-/**
- * Disegna una fetta di [SurfacePanel] (fondo Surface1 e bordo Hairline da 1 dp) per comporre un
- * pannello unico da piu' elementi del LazyColumn: la fetta alta ha gli angoli superiori
- * arrotondati, quella bassa gli inferiori, quelle centrali solo i lati.
- */
-private fun Modifier.panelSlice(slice: Slice): Modifier = this
-    .background(
-        CockpitTokens.Surface1,
-        when (slice) {
-            Slice.TOP -> SliceTopShape
-            Slice.MIDDLE -> RectangleShape
-            Slice.BOTTOM -> SliceBottomShape
-        }
-    )
-    .drawWithCache {
-        val sw = 1.dp.toPx()
-        val half = sw / 2f
-        val r = 16.dp.toPx()
-        val stroke = Stroke(sw)
-        val color = CockpitTokens.Hairline
-        onDrawBehind {
-            when (slice) {
-                Slice.MIDDLE -> {
-                    drawLine(color, Offset(half, 0f), Offset(half, size.height), sw)
-                    drawLine(
-                        color,
-                        Offset(size.width - half, 0f),
-                        Offset(size.width - half, size.height),
-                        sw
-                    )
-                }
-                // Un rettangolo arrotondato piu' alto della fetta, ritagliato: restano solo
-                // gli angoli e i lati che appartengono a questa fetta
-                Slice.TOP -> clipRect {
-                    drawRoundRect(
-                        color = color,
-                        topLeft = Offset(half, half),
-                        size = Size(size.width - sw, size.height + 2 * r),
-                        cornerRadius = CornerRadius(r - half),
-                        style = stroke,
-                    )
-                }
-                Slice.BOTTOM -> clipRect {
-                    drawRoundRect(
-                        color = color,
-                        topLeft = Offset(half, -2 * r),
-                        size = Size(size.width - sw, size.height + 2 * r - half),
-                        cornerRadius = CornerRadius(r - half),
-                        style = stroke,
-                    )
-                }
-            }
-        }
-    }
-
 // ---------------------------------------------------------------- tabella satelliti
 
 @Composable
 private fun SatTableHeader(title: String, isGnss: Boolean, used: Int, total: Int) {
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            // Fondo pieno dietro gli angoli: agganciata in cima, le righe non si vedono attraverso
-            .background(CockpitTokens.BgDeep)
-            .panelSlice(Slice.TOP)
-    ) {
+    Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -432,7 +328,6 @@ private fun SatRow(s: SatelliteStatus, osnmaMark: OsnmaMark?, icons: SatIcons) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .panelSlice(Slice.MIDDLE)
             .heightIn(min = 36.dp)
             .padding(horizontal = ROW_PADDING_H, vertical = 7.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -614,7 +509,6 @@ private fun SatTableFooter(isEmpty: Boolean, isGnss: Boolean) {
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .panelSlice(Slice.BOTTOM)
             .padding(start = CockpitTokens.PanelPadding, end = CockpitTokens.PanelPadding, bottom = 14.dp)
     ) {
         if (isEmpty) {
