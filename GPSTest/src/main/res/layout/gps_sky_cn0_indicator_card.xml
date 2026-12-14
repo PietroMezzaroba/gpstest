@@ -23,11 +23,10 @@
     android:id="@+id/sky_cn0_indicator_card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    app:cardBackgroundColor="#13151B"
-    app:cardCornerRadius="16dp"
+    app:cardBackgroundColor="#0A0B0E"
+    app:cardCornerRadius="0dp"
     app:cardElevation="0dp"
-    app:strokeColor="#242936"
-    app:strokeWidth="1dp">
+    app:strokeWidth="0dp">
 
     <LinearLayout
         android:layout_width="match_parent"

@@ -77,18 +77,30 @@
                 tools:ignore="HardcodedText" />
         </FrameLayout>
 
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="10dp"
+            android:background="#242936" />
+
         <include
             android:id="@+id/sky_cn0_indicator_card"
             layout="@layout/gps_sky_cn0_indicator_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="10dp" />
+            android:layout_marginTop="4dp" />
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="4dp"
+            android:background="#242936" />
 
         <include
             android:id="@+id/sky_legend_card"
             layout="@layout/gps_sky_legend_card"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp" />
+            android:layout_marginTop="4dp" />
     </LinearLayout>
 </ScrollView>

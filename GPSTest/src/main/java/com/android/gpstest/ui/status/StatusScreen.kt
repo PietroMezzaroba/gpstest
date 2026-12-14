@@ -233,9 +233,7 @@ private fun SatellitePanel(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(CockpitTokens.PanelShape)
-            .background(CockpitTokens.Surface1)
-            .border(1.dp, CockpitTokens.Hairline, CockpitTokens.PanelShape)
+            .background(CockpitTokens.BgDeep)
     ) {
         SatTableHeader(title, isGnss, used, statuses.size)
         for (s in statuses) {
@@ -243,6 +241,7 @@ private fun SatellitePanel(
             SatRow(s, mark, icons)
         }
         SatTableFooter(isEmpty = statuses.isEmpty(), isGnss = isGnss)
+        HairlineDivider()
     }
 }
 
@@ -569,40 +568,40 @@ fun NotAvailable(isGnss: Boolean) {
 @Composable
 private fun FilterBar(totalNumSignals: Int, satelliteMetadata: SatelliteMetadata, onClick: () -> Unit) {
     val showAll = stringResource(id = R.string.filter_showall).trim('(', ')', ' ')
-    Row(
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = Modifier
-            .padding(bottom = CockpitTokens.PanelGap)
-            .fillMaxWidth()
-            .clip(CockpitTokens.InsetShape)
-            .background(CockpitTokens.AccentSky.copy(alpha = 0.10f))
-            .border(1.dp, CockpitTokens.AccentSky.copy(alpha = 0.35f), CockpitTokens.InsetShape)
-            .padding(start = 14.dp)
-    ) {
-        Text(
-            text = stringResource(
-                id = R.string.filter_signal_text,
-                satelliteMetadata.numSignalsTotal,
-                totalNumSignals
-            ),
-            fontSize = 13.sp,
-            color = CockpitTokens.InkPrimary,
-            style = CockpitTokens.TabularStyle,
-            modifier = Modifier.weight(1f),
-        )
-        Text(
-            text = showAll.uppercase(),
-            fontSize = 12.sp,
-            fontWeight = FontWeight.Bold,
-            letterSpacing = 0.6.sp,
-            color = CockpitTokens.AccentSky,
-            maxLines = 1,
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
             modifier = Modifier
-                .clickable { onClick() }
-                .heightIn(min = 48.dp)
-                .wrapContentHeight()
-                .padding(horizontal = 14.dp),
-        )
+                .fillMaxWidth()
+                .background(CockpitTokens.AccentSky.copy(alpha = 0.08f))
+                .padding(start = 20.dp, end = 6.dp)
+        ) {
+            Text(
+                text = stringResource(
+                    id = R.string.filter_signal_text,
+                    satelliteMetadata.numSignalsTotal,
+                    totalNumSignals
+                ),
+                fontSize = 13.sp,
+                color = CockpitTokens.InkPrimary,
+                style = CockpitTokens.TabularStyle,
+                modifier = Modifier.weight(1f),
+            )
+            Text(
+                text = showAll.uppercase(),
+                fontSize = 12.sp,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.6.sp,
+                color = CockpitTokens.AccentSky,
+                maxLines = 1,
+                modifier = Modifier
+                    .clickable { onClick() }
+                    .heightIn(min = 48.dp)
+                    .wrapContentHeight()
+                    .padding(horizontal = 14.dp),
+            )
+        }
+        HairlineDivider()
     }
 }
 

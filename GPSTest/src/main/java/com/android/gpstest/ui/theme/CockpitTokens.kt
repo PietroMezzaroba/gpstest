@@ -115,20 +115,20 @@ object CockpitTokens {
     val TabularStyle = TextStyle(fontFeatureSettings = "tnum")
 
     // ---- Forme condivise (istanze uniche: niente allocazioni a ogni ricomposizione)
-    val PanelShape = RoundedCornerShape(16.dp)
-    val InsetShape = RoundedCornerShape(10.dp)
-    val ChipShape = RoundedCornerShape(percent = 50)
+    val PanelShape = RoundedCornerShape(0.dp)
+    val InsetShape = RoundedCornerShape(8.dp)
+    val ChipShape = RoundedCornerShape(6.dp)
 
-    // ---- Misure
-    val PanelPadding = 16.dp
-    val PanelGap = 12.dp
-    val ScreenPadding = 14.dp
+    // ---- Misure (sezioni aperte edge-to-edge separate da hairline, stile Rete 4G/5G)
+    val PanelPadding = 20.dp
+    val PanelGap = 0.dp
+    val ScreenPadding = 0.dp
 }
 
 /**
- * Pannello di primo livello con intestazione opzionale.
+ * Sezione aperta a tutta larghezza separata da hairline (coerente con Rete 4G/5G).
  *
- * @param title etichetta in alto a sinistra (MicroLabel), gia' in maiuscolo
+ * @param title etichetta in alto a sinistra
  * @param trailing testo tabulare in alto a destra (es. orario, unita', conteggio)
  * @param trailingColor colore del testo [trailing]
  */
@@ -143,32 +143,36 @@ fun SurfacePanel(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .clip(CockpitTokens.PanelShape)
-            .background(CockpitTokens.Surface1)
-            .border(1.dp, CockpitTokens.Hairline, CockpitTokens.PanelShape)
-            .padding(CockpitTokens.PanelPadding)
+            .background(CockpitTokens.BgDeep)
     ) {
-        if (title != null) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                MicroLabel(title, Modifier.weight(1f))
-                if (trailing != null) {
-                    Text(
-                        text = trailing,
-                        fontSize = 11.sp,
-                        color = trailingColor,
-                        style = CockpitTokens.TabularStyle,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = CockpitTokens.PanelPadding, vertical = 16.dp)
+        ) {
+            if (title != null) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    MicroLabel(title, Modifier.weight(1f))
+                    if (trailing != null) {
+                        Text(
+                            text = trailing,
+                            fontSize = 11.sp,
+                            color = trailingColor,
+                            style = CockpitTokens.TabularStyle,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
                 }
+                Spacer(Modifier.height(12.dp))
             }
-            Spacer(Modifier.height(10.dp))
+            content()
         }
-        content()
+        HairlineDivider()
     }
 }
 
@@ -192,31 +196,31 @@ fun MicroLabel(
 ) {
     Text(
         text = text,
-        fontSize = 10.5.sp,
-        fontWeight = FontWeight.SemiBold,
+        fontSize = 11.5.sp,
+        fontWeight = FontWeight.Medium,
         color = color,
-        letterSpacing = 0.9.sp,
+        letterSpacing = 0.35.sp,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
         modifier = modifier,
     )
 }
 
-/** Pillola di stato tintata con il colore semantico [color]. */
+/** Badge di stato asciutto tintato con il colore semantico [color]. */
 @Composable
 fun StatusChip(text: String, color: Color, modifier: Modifier = Modifier) {
     Box(
         modifier = modifier
             .clip(CockpitTokens.ChipShape)
-            .background(color.copy(alpha = 0.16f))
-            .border(1.dp, color.copy(alpha = 0.55f), CockpitTokens.ChipShape)
-            .padding(horizontal = 9.dp, vertical = 4.dp),
+            .background(color.copy(alpha = 0.14f))
+            .border(1.dp, color.copy(alpha = 0.45f), CockpitTokens.ChipShape)
+            .padding(horizontal = 8.dp, vertical = 3.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(
             text = text,
             fontSize = 11.sp,
-            fontWeight = FontWeight.Bold,
+            fontWeight = FontWeight.SemiBold,
             color = color,
             style = CockpitTokens.TabularStyle,
             maxLines = 1,

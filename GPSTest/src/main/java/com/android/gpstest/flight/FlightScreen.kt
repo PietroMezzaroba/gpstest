@@ -174,32 +174,25 @@ fun FlightScreen(
             .fillMaxSize()
             .background(BgDeep)
     ) {
-        // Fixed top navigation & telemetry status bar (always visible without scrolling)
-        Column(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(CockpitBar)
-                .padding(horizontal = 14.dp, vertical = 10.dp)
-        ) {
-            SegmentedNavBar(
-                selected = selectedTab,
-                rfBadgeColor = when {
-                    state.spoof.level == 2 -> AccentViolet
-                    state.dropActive -> AccentCrimson
-                    state.spoof.level == 1 -> AccentAmber
-                    else -> null
-                },
-                logging = state.logging,
-                onSelect = { selectedTabIndex = it.ordinal },
-            )
-            Spacer(Modifier.height(8.dp))
-            StatusStrip(
-                alert = state.alert,
-                logging = state.logging,
-                logRows = state.logRows,
-                onRecClick = { selectedTabIndex = FlightTab.TRACCIA_LOG.ordinal },
-            )
-        }
+        // Fixed top navigation & telemetry status strip (unified hairline underline style with Rete 4G/5G)
+        SegmentedNavBar(
+            selected = selectedTab,
+            rfBadgeColor = when {
+                state.spoof.level == 2 -> AccentViolet
+                state.dropActive -> AccentCrimson
+                state.spoof.level == 1 -> AccentAmber
+                else -> null
+            },
+            logging = state.logging,
+            onSelect = { selectedTabIndex = it.ordinal },
+        )
+        HairlineDivider()
+        StatusStrip(
+            alert = state.alert,
+            logging = state.logging,
+            logRows = state.logRows,
+            onRecClick = { selectedTabIndex = FlightTab.TRACCIA_LOG.ordinal },
+        )
         HairlineDivider()
 
         Crossfade(
@@ -243,41 +236,45 @@ private fun SegmentedNavBar(
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(12.dp))
-            .background(Surface1)
-            .border(1.dp, Hairline, RoundedCornerShape(12.dp))
-            .padding(3.dp),
-        horizontalArrangement = Arrangement.spacedBy(3.dp),
+            .background(CockpitBar)
+            .padding(horizontal = 8.dp),
     ) {
         for (tab in FlightTab.values()) {
             val active = tab == selected
-            val bg by animateColorAsState(if (active) Surface2 else Color.Transparent, tween(180))
             val fg by animateColorAsState(if (active) InkPrimary else InkSecondary, tween(180))
             val dotColor = when (tab) {
                 FlightTab.CIELO_RF -> rfBadgeColor
                 FlightTab.TRACCIA_LOG -> if (logging) AccentCrimson else null
                 else -> null
             }
-            Row(
+            Column(
                 modifier = Modifier
                     .weight(1f)
-                    .height(36.dp)
-                    .clip(RoundedCornerShape(9.dp))
-                    .background(bg)
-                    .clickable { onSelect(tab) },
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically,
+                    .clickable { onSelect(tab) }
+                    .padding(top = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
             ) {
-                if (dotColor != null) {
-                    Box(Modifier.size(6.dp).background(dotColor, CircleShape))
-                    Spacer(Modifier.width(6.dp))
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(5.dp),
+                ) {
+                    if (dotColor != null) {
+                        Box(Modifier.size(6.dp).background(dotColor, CircleShape))
+                    }
+                    Text(
+                        text = tab.title,
+                        fontSize = 13.sp,
+                        fontWeight = if (active) FontWeight.SemiBold else FontWeight.Normal,
+                        color = fg,
+                        maxLines = 1,
+                    )
                 }
-                Text(
-                    text = tab.title,
-                    fontSize = 13.sp,
-                    fontWeight = if (active) FontWeight.SemiBold else FontWeight.Medium,
-                    color = fg,
-                    maxLines = 1,
+                Spacer(Modifier.height(10.dp))
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.65f)
+                        .height(2.dp)
+                        .background(if (active) InkPrimary else Color.Transparent)
                 )
             }
         }
@@ -294,29 +291,26 @@ private fun StatusStrip(
     val accent = alertAccent(alert.level)
     val critical = alert.level >= 2
     val bg by animateColorAsState(
-        if (critical) accent else accent.copy(alpha = 0.12f),
+        if (critical) accent else BgDeep,
         tween(200),
     )
-    val borderCol = if (critical) accent else accent.copy(alpha = 0.30f)
     val textCol = if (critical) Color.White else InkPrimary
-    val iconCol = if (critical) Color.White else accent
+    val dotCol = if (critical) Color.White else accent
 
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(10.dp))
             .background(bg)
-            .border(1.dp, borderCol, RoundedCornerShape(10.dp))
-            .padding(horizontal = 12.dp, vertical = 9.dp),
+            .padding(horizontal = 20.dp, vertical = 11.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        StatusGlyph(level = alert.level, color = iconCol, modifier = Modifier.size(16.dp))
-        Spacer(Modifier.width(9.dp))
+        Box(Modifier.size(8.dp).background(dotCol, CircleShape))
+        Spacer(Modifier.width(10.dp))
         Text(
             text = alert.text,
             color = textCol,
             fontSize = 13.sp,
-            fontWeight = if (critical) FontWeight.Bold else FontWeight.Medium,
+            fontWeight = if (critical) FontWeight.Bold else FontWeight.Normal,
             lineHeight = 17.sp,
             modifier = Modifier.weight(1f),
         )
@@ -363,15 +357,13 @@ private fun VoloTab(s: FlightMonitor.State, onOpenRf: () -> Unit) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .verticalScroll(rememberScrollState()),
     ) {
         PrimaryFlightPanel(s)
         FlightPhasePanel(s)
         CabinPanel(s)
         IntegritySummaryStrip(s, onOpenRf)
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -746,34 +738,42 @@ private fun IntegritySummaryStrip(s: FlightMonitor.State, onClick: () -> Unit) {
         "IN_PROGRESS" -> "OSNMA…"
         else -> null
     }
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(if (sp.level > 0) col.copy(alpha = 0.12f) else Surface1)
-            .border(1.dp, if (sp.level > 0) col.copy(alpha = 0.45f) else Hairline, RoundedCornerShape(14.dp))
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 13.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        StatusGlyph(level = if (sp.level == 2) 3 else sp.level, color = col, modifier = Modifier.size(18.dp))
-        Spacer(Modifier.width(10.dp))
-        Column(Modifier.weight(1f)) {
-            Text(sp.summary, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, color = InkPrimary)
-            val failing = sp.checks.filter { it.ok == false }
-            val sub = if (failing.isNotEmpty()) {
-                failing.joinToString(" · ") { it.name }
-            } else {
-                "Controlli spoofing & Galileo OSNMA · tocca per dettagli"
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(if (sp.level > 0) col.copy(alpha = 0.08f) else BgDeep)
+                .clickable(onClick = onClick)
+                .padding(horizontal = 20.dp, vertical = 15.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.size(8.dp).background(col, CircleShape))
+            Spacer(Modifier.width(10.dp))
+            Column(Modifier.weight(1f)) {
+                Text(sp.summary, fontSize = 13.sp, fontWeight = FontWeight.SemiBold, color = InkPrimary)
+                val failing = sp.checks.filter { it.ok == false }
+                val sub = if (failing.isNotEmpty()) {
+                    failing.joinToString(" · ") { it.name }
+                } else {
+                    "Spoofing & Galileo OSNMA · dettagli"
+                }
+                Text(sub, fontSize = 12.sp, color = if (failing.isNotEmpty()) col else InkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            Text(sub, fontSize = 12.sp, color = if (failing.isNotEmpty()) col else InkSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (osnmaTag != null) {
+                Spacer(Modifier.width(8.dp))
+                Text(
+                    text = osnmaTag,
+                    style = TabularStyle.copy(
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (sp.osnma?.main == "AUTHENTICATED") AccentEmerald else InkSecondary,
+                    ),
+                )
+            }
+            Spacer(Modifier.width(6.dp))
+            ChevronRightGlyph(InkDim, Modifier.size(14.dp))
         }
-        if (osnmaTag != null) {
-            Spacer(Modifier.width(8.dp))
-            StatusChip(osnmaTag, if (sp.osnma?.main == "AUTHENTICATED") AccentEmerald else InkSecondary)
-        }
-        Spacer(Modifier.width(6.dp))
-        ChevronRightGlyph(InkDim, Modifier.size(14.dp))
+        HairlineDivider()
     }
 }
 
@@ -784,15 +784,13 @@ private fun CieloRfTab(s: FlightMonitor.State) {
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .verticalScroll(rememberScrollState()),
     ) {
         SkyPanel(s)
         SignalPanel(s)
         ChartsPanel(s)
         SpoofDetailPanel(s)
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(24.dp))
     }
 }
 
@@ -1170,9 +1168,7 @@ private fun TracciaLogTab(
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 14.dp, vertical = 14.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp),
+            .verticalScroll(rememberScrollState()),
     ) {
         TrackPanel(s)
         RecorderPanel(
@@ -1187,7 +1183,7 @@ private fun TracciaLogTab(
             onToggleRunInBackground = onToggleRunInBackground,
             onShareCsv = onShareCsv,
         )
-        Spacer(Modifier.height(28.dp))
+        Spacer(Modifier.height(24.dp))
     }
 }
 
