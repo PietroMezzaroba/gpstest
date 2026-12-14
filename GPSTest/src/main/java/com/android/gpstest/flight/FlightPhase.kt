@@ -125,8 +125,8 @@ class FlightPhaseDetector {
             if (speed != null && speed < 80f) {
                 if (slowSinceMs == 0L) slowSinceMs = nowMs
             } else slowSinceMs = 0L
-            // Landing fallback without fix: after descent, cabin flat (<40 ft/min) at low cabin altitude (<2500 ft) for 2 min
-            val flatLow = !hasFix && sawDescent && cabinVsFpm != null && abs(cabinVsFpm) < 40f &&
+            // Landing fallback without fix: after descent, cabin flat (<60 ft/min) at low cabin altitude (<2500 ft) for 2 min
+            val flatLow = !hasFix && sawDescent && cabinVsFpm != null && abs(cabinVsFpm) < 60f &&
                 cabinAltFt != null && cabinAltFt < 2_500f
             if (flatLow) {
                 if (cabinFlatLowSinceMs == 0L) cabinFlatLowSinceMs = nowMs
@@ -150,8 +150,9 @@ class FlightPhaseDetector {
                     vs != null && vs > 400f -> Phase.SALITA
                     vs != null && vs < -400f -> Phase.DISCESA
                     vs != null -> Phase.CROCIERA
-                    cabinVsFpm != null && cabinVsFpm > 150f -> Phase.SALITA
-                    cabinVsFpm != null && cabinVsFpm < -150f -> Phase.DISCESA
+                    // Barometric hysteresis: enter climb/descent at ±180 fpm, exit back to cruise below ±100 fpm
+                    cabinVsFpm != null && (cabinVsFpm > 180f || (phase == Phase.SALITA && cabinVsFpm > 100f)) -> Phase.SALITA
+                    cabinVsFpm != null && (cabinVsFpm < -180f || (phase == Phase.DISCESA && cabinVsFpm < -100f)) -> Phase.DISCESA
                     cabinVsFpm != null -> Phase.CROCIERA
                     else -> if (phase == Phase.DECOLLO) Phase.SALITA else phase
                 }

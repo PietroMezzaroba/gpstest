@@ -149,7 +149,8 @@ private fun alertAccent(level: Int) = when (level) {
 private enum class FlightTab(val title: String) {
     VOLO("Volo"),
     CIELO_RF("Cielo & RF"),
-    TRACCIA_LOG("Traccia & Log"),
+    IMU_FFT("IMU & FFT"),
+    TRACCIA_LOG("Traccia"),
 }
 
 @Composable
@@ -212,6 +213,7 @@ fun FlightScreen(
                     onOpenRf = { selectedTabIndex = FlightTab.CIELO_RF.ordinal },
                 )
                 FlightTab.CIELO_RF -> CieloRfTab(s = state)
+                FlightTab.IMU_FFT -> ImuFftTab()
                 FlightTab.TRACCIA_LOG -> TracciaLogTab(
                     s = state,
                     keepScreenOn = keepScreenOn,
