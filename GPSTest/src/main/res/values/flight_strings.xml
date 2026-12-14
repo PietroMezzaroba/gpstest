@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="gps_flight_title" translatable="false">Volo</string>
+    <string name="gps_cellular_title" translatable="false">Rete 4G/5G</string>
 </resources>

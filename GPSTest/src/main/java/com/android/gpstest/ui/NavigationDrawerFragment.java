@@ -108,6 +108,8 @@ public class NavigationDrawerFragment extends Fragment {
 
     protected static final int NAVDRAWER_ITEM_FLIGHT = 11;
 
+    protected static final int NAVDRAWER_ITEM_CELLULAR = 12;
+
     protected static final int NAVDRAWER_ITEM_INVALID = -1;
 
     protected static final int NAVDRAWER_ITEM_SEPARATOR = -2;
@@ -130,7 +132,8 @@ public class NavigationDrawerFragment extends Fragment {
             R.string.delete_aiding_data,
             R.string.navdrawer_item_send_feedback,
             R.string.gps_accuracy_title,
-            R.string.gps_flight_title
+            R.string.gps_flight_title,
+            R.string.gps_cellular_title
     };
 
     // icons for navdrawer items (indices must correspond to above array)
@@ -146,7 +149,8 @@ public class NavigationDrawerFragment extends Fragment {
             R.drawable.ic_delete, // Clear assist data
             0, // Send feedback
             R.drawable.ic_accuracy, // Accuracy
-            R.drawable.ic_flight // Flight
+            R.drawable.ic_flight, // Flight
+            R.drawable.ic_cellular_tower // Cellular 4G/5G
     };
 
     // Secondary navdrawer item icons that appear align to right of list item layout
@@ -162,7 +166,8 @@ public class NavigationDrawerFragment extends Fragment {
             0, // Clear assist data
             0,  // Send feedback
             0,  // Accuracy
-            0  // Flight
+            0,  // Flight
+            0   // Cellular 4G/5G
     };
 
     // Icone Material (24x24, stile pieno come le altre) disegnate da path per le voci che non
@@ -455,6 +460,7 @@ public class NavigationDrawerFragment extends Fragment {
 
         mNavDrawerItems.add(NAVDRAWER_ITEM_STATUS);
         mNavDrawerItems.add(NAVDRAWER_ITEM_FLIGHT);
+        mNavDrawerItems.add(NAVDRAWER_ITEM_CELLULAR);
         mNavDrawerItems.add(NAVDRAWER_ITEM_MAP);
         mNavDrawerItems.add(NAVDRAWER_ITEM_SKY);
         mNavDrawerItems.add(NAVDRAWER_ITEM_ACCURACY);

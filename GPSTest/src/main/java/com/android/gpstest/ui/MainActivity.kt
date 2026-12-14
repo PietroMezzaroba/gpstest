@@ -70,6 +70,7 @@ import com.android.gpstest.library.util.PreferenceUtil.runInBackground
 import com.android.gpstest.library.util.PreferenceUtils.isTrackingStarted
 import com.android.gpstest.map.MapConstants
 import com.android.gpstest.ui.NavigationDrawerFragment.NavigationDrawerCallbacks
+import com.android.gpstest.cellular.CellularFragment
 import com.android.gpstest.flight.FlightFragment
 import com.android.gpstest.flight.FlightMonitor
 import com.android.gpstest.ui.sky.SkyFragment
@@ -108,6 +109,7 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
     private var mapFragment: MapFragment? = null
     private var skyFragment: SkyFragment? = null
     private var flightFragment: FlightFragment? = null
+    private var cellularFragment: CellularFragment? = null
     private var accuracyFragment: MapFragment? = null
 
     // Main signal view model
@@ -470,6 +472,10 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
                 showFlightFragment()
                 currentNavDrawerPosition = item
             }
+            NavigationDrawerFragment.NAVDRAWER_ITEM_CELLULAR -> if (currentNavDrawerPosition != NavigationDrawerFragment.NAVDRAWER_ITEM_CELLULAR) {
+                showCellularFragment()
+                currentNavDrawerPosition = item
+            }
             NavigationDrawerFragment.NAVDRAWER_ITEM_INJECT_PSDS_DATA -> forcePsdsInjection()
             NavigationDrawerFragment.NAVDRAWER_ITEM_INJECT_TIME_DATA -> forceTimeInjection()
             NavigationDrawerFragment.NAVDRAWER_ITEM_CLEAR_AIDING_DATA -> {
@@ -513,6 +519,7 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
         val fm = supportFragmentManager
         hideFlightFragment()
         // Hide everything that shouldn't be shown
+        hideCellularFragment()
         hideMapFragment()
         hideSkyFragment()
         hideAccuracyFragment()
@@ -548,6 +555,7 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
     private fun showMapFragment() {
         val fm = supportFragmentManager
         hideFlightFragment()
+        hideCellularFragment()
         // Hide everything that shouldn't be shown
         hideStatusFragment()
         hideSkyFragment()
@@ -587,6 +595,7 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
     private fun showSkyFragment() {
         val fm = supportFragmentManager
         hideFlightFragment()
+        hideCellularFragment()
         // Hide everything that shouldn't be shown
         hideStatusFragment()
         hideMapFragment()
@@ -622,6 +631,7 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
     private fun showAccuracyFragment() {
         val fm = supportFragmentManager
         hideFlightFragment()
+        hideCellularFragment()
         // Hide everything that shouldn't be shown
         hideStatusFragment()
         hideMapFragment()
@@ -659,6 +669,7 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
 
     private fun showFlightFragment() {
         val fm = supportFragmentManager
+        hideCellularFragment()
         hideStatusFragment()
         hideMapFragment()
         hideSkyFragment()
@@ -685,6 +696,38 @@ class MainActivity : AppCompatActivity(), NavigationDrawerCallbacks {
         flightFragment = fm.findFragmentByTag(FlightFragment.TAG) as FlightFragment?
         if (flightFragment != null && !flightFragment!!.isHidden) {
             fm.beginTransaction().hide(flightFragment!!).commit()
+        }
+    }
+
+    private fun showCellularFragment() {
+        val fm = supportFragmentManager
+        hideFlightFragment()
+        hideStatusFragment()
+        hideMapFragment()
+        hideSkyFragment()
+        hideAccuracyFragment()
+        if (benchmarkController != null) {
+            benchmarkController!!.hide()
+        }
+        if (cellularFragment == null) {
+            cellularFragment = fm.findFragmentByTag(CellularFragment.TAG) as CellularFragment?
+            if (cellularFragment == null) {
+                Log.d(TAG, "Creating new CellularFragment")
+                cellularFragment = CellularFragment()
+                fm.beginTransaction()
+                    .add(R.id.fragment_container, cellularFragment!!, CellularFragment.TAG)
+                    .commit()
+            }
+        }
+        supportFragmentManager.beginTransaction().show(cellularFragment!!).commit()
+        title = resources.getString(R.string.gps_cellular_title)
+    }
+
+    private fun hideCellularFragment() {
+        val fm = supportFragmentManager
+        cellularFragment = fm.findFragmentByTag(CellularFragment.TAG) as CellularFragment?
+        if (cellularFragment != null && !cellularFragment!!.isHidden) {
+            fm.beginTransaction().hide(cellularFragment!!).commit()
         }
     }
 
