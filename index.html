@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GPSTest Volo, il GNSS del telefono in aereo</title>
+<meta name="description" content="Versione di GPSTest per usare il GPS del telefono dal finestrino: fasi del volo, quota cabina, rilevatore di spoofing con Galileo OSNMA, CSV automatico.">
+<meta property="og:title" content="GPSTest Volo">
+<meta property="og:description" content="Versione di GPSTest per usare il GPS del telefono dal finestrino: fasi del volo, quota cabina, rilevatore di spoofing con Galileo OSNMA, CSV automatico.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pietromezzaroba.github.io/gpstest/">
+<meta property="og:image" content="https://pietromezzaroba.github.io/gpstest/img/volo.webp">
+<meta name="theme-color" content="#0b0907">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@200;400&family=Barlow:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<header class="nav"><div class="container"><a class="wordmark" href="#top">GPSTest Volo</a><nav aria-label="Sezioni"><ul>
+<li><a href="#schermate">Schermate</a></li>
+<li><a href="#scheda">Scheda</a></li>
+<li><a href="#prove">Prove</a></li>
+</ul></nav><a class="btn btn--small" href="https://github.com/PietroMezzaroba/gpstest">GitHub</a></div></header>
+<main id="top">
+<section class="hero"><div class="container"><div class="hero__text">
+<h1>Il GPS del telefono, dal finestrino</h1><p class="lead">GPSTest con una pagina per il volo: fasi, quota cabina, spoofing.</p>
+<div class="actions"><a class="btn btn--primary" href="https://github.com/PietroMezzaroba/gpstest/releases/latest">Scarica l’APK</a><a class="btn" href="https://github.com/PietroMezzaroba/gpstest">Codice sorgente</a></div>
+<p class="hero__meta">Versione 3.11.0, Android 7 o successivo, APK da 15 MB.</p></div>
+<div class="hero__plate"><figure class="plate"><img src="img/volo.webp" width="720" height="1516" alt="Pagina Volo di GPSTest Volo: velocità, quota, fasi del volo e quota cabina dal barometro" fetchpriority="high" decoding="async"><figcaption><span class="num">01</span><span>La pagina Volo, con le fasi e la quota cabina</span></figcaption></figure></div>
+</div></section>
+<section class="section" id="schermate"><div class="container head"><h2>Tutta l’app al buio</h2><p>Le schermate sono rifatte in nero OLED, con cifre tabulari e colori che seguono il valore.</p></div>
+<ul class="rail" tabindex="0" aria-label="Schermate dell’app">
+<li><figure class="plate"><img src="img/volo-cielo-rf.webp" width="720" height="1516" alt="Scheda Cielo e RF: il cielo visto dal finestrino e il segnale per banda L1 e L5" loading="lazy" decoding="async"><figcaption><span class="num">02</span><span>Cielo e RF, il segnale per banda L1 e L5</span></figcaption></figure></li>
+<li><figure class="plate"><img src="img/volo-traccia-log.webp" width="720" height="1516" alt="Scheda Traccia e Log: traccia offline e registrazione CSV automatica al decollo" loading="lazy" decoding="async"><figcaption><span class="num">03</span><span>Traccia e Log, il CSV che parte al decollo</span></figcaption></figure></li>
+<li><figure class="plate"><img src="img/bussola.webp" width="720" height="1516" alt="Bussola con il cielo dei satelliti e il C/N0 medio colorato per valore" loading="lazy" decoding="async"><figcaption><span class="num">04</span><span>Bussola, C/N0 medio colorato per valore</span></figcaption></figure></li>
+<li><figure class="plate"><img src="img/mappa.webp" width="720" height="1516" alt="Mappa scura OpenStreetMap" loading="lazy" decoding="async"><figcaption><span class="num">05</span><span>Mappa scura</span></figcaption></figure></li>
+</ul></section>
+<section class="section well grained" id="prove"><div class="container"><div class="head"><h2>Provato sul Pixel 10</h2></div><dl class="figures">
+<div><dt>Satelliti usati su quelli visti, Pixel 10 all’aperto a Budapest, 12 dicembre 2026</dt><dd class="figure">34/37</dd></div>
+<div><dt>Colonne del CSV, una riga al secondo, dai 10 minuti prima del decollo</dt><dd class="figure">54</dd></div>
+<div><dt>Satelliti Galileo autenticati con OSNMA nella stessa prova</dt><dd class="figure">2</dd></div>
+</dl></div></section>
+<section class="section" id="scheda"><div class="container sheet-wrap has-plate"><div class="sheet-main"><div class="head"><h2>Scheda</h2></div><dl class="sheet">
+<div><dt>Fasi del volo</dt><dd>Rullaggio, decollo, salita, crociera, discesa, atterraggio</dd></div>
+<div><dt>Cabina</dt><dd>Quota cabina stimata dal barometro</dd></div>
+<div><dt>Spoofing</dt><dd>Salti di posizione e quota, C/N0, AGC, Galileo OSNMA</dd></div>
+<div><dt>Sotto di te</dt><dd>Paese, regione, mare e città vicina, senza rete</dd></div>
+<div><dt>In più</dt><dd>Rete 4G e 5G con Timing Advance, IMU fino a 400 Hz con FFT</dd></div>
+<div><dt>Licenza</dt><dd>Apache 2.0, <a href="https://github.com/PietroMezzaroba/gpstest/tree/pietro-volo">codice su GitHub</a></dd></div>
+</dl></div>
+<div class="sheet-plate"><figure class="plate"><img src="img/stato.webp" width="720" height="1516" alt="Schermata Stato con Galileo OSNMA e l’elenco dei satelliti" loading="lazy" decoding="async"><figcaption><span class="num">06</span><span>Stato, con Galileo OSNMA</span></figcaption></figure></div>
+</div></section>
+<section class="section well grained" aria-labelledby="serie"><div class="container"><div class="head"><h2 id="serie">Le altre due app</h2><p>Tre app per il Pixel, fatte per la radio e il cielo.</p></div><ul class="series">
+<li><a href="https://pietromezzaroba.github.io/aerei-radar/"><span class="title">Aerei Radar</span><span class="what">Gli aerei ADS-B con una RTL-SDR</span></a></li>
+<li><a href="https://pietromezzaroba.github.io/sintonia-sdr/"><span class="title">Sintonia SDR</span><span class="what">Spettro, decoder e scanner radio</span></a></li>
+</ul></div></section>
+</main>
+<footer class="foot"><div class="container"><p class="wordmark">GPSTest Volo</p><div class="credits">
+<p>Basata su <a href="https://github.com/barbeau/gpstest">GPSTest</a> di Sean J. Barbeau (Apache 2.0). Progetto non ufficiale, non affiliato con l’autore originale. Si installa accanto al GPSTest del Play Store.</p>
+<p>Dati geografici offline: Natural Earth (pubblico dominio) e GeoNames (CC BY 4.0). Mappa © OpenStreetMap.</p>
+<p>Fatta da <a href="https://github.com/PietroMezzaroba">Pietro Mezzaroba</a>. L’APK è firmato con una chiave di sviluppo: Android chiederà di permettere l’installazione da questa fonte.</p>
+</div></div></footer>
+</body>
+</html>
