@@ -2,6 +2,8 @@
 
 Fork personale di [GPSTest](https://github.com/barbeau/gpstest) di Sean Barbeau, pensato per usare il GNSS del telefono **in aereo, dal finestrino**: una pagina *Volo* dedicata e un'interfaccia scura OLED da cruscotto su tutta l'app. Sviluppato e provato su un Pixel 10 (Android 17).
 
+**[Pagina del progetto](https://pietromezzaroba.github.io/gpstest/)** · **[Scarica l'APK](https://github.com/PietroMezzaroba/gpstest/releases/latest)**
+
 <img src="docs/volo/volo.png" width="200"/> <img src="docs/volo/volo-cielo-rf.png" width="200"/> <img src="docs/volo/volo-traccia-log.png" width="200"/>
 
 ## Cosa aggiunge
@@ -11,6 +13,8 @@ Fork personale di [GPSTest](https://github.com/barbeau/gpstest) di Sean Barbeau,
 - **Rilevatore di spoofing e interferenze** che incrocia salti di posizione/quota, C/N0, AGC e **Galileo OSNMA**.
 - **Registrazione CSV automatica al decollo** (1 Hz, 54 colonne), con i 10 minuti precedenti tenuti in memoria e chiusura 5 minuti dopo l'atterraggio; funziona anche a schermo spento. Pulsante per condividere l'ultimo CSV.
 - **"Sotto di te" offline**: paese, regione, mare e città più vicina senza rete, da dati Natural Earth e GeoNames.
+- **Rete 4G/5G**: bande, Timing Advance, celle vicine su mappa BeaconDB e un controllo anti IMSI catcher.
+- **IMU a 200–400 Hz** con FFT dal vivo, per le vibrazioni in volo.
 - **Interfaccia Aviation OLED** su tutte le schermate (Stato, Bussola, Mappa scura, Precisione, Impostazioni), con cifre tabulari e colori in base al valore, e una nuova icona.
 
 <img src="docs/volo/stato.png" width="200"/> <img src="docs/volo/bussola.png" width="200"/> <img src="docs/volo/mappa.png" width="200"/> <img src="docs/volo/menu.png" width="200"/>
